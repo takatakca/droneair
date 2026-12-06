@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-05 | Taktak | taktak/handoff-2026-12-05 → PR pending | PR #9 open | Reconciled current main, Drive handoff, CI, Supabase inventory, Coolify evidence and owner constraints; added dated handoff and SMTP-only release gate | Review PR #9 and run CI; production gates remain owner-dependent
+
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 - 2026-10-29 | Claude | claude/coolify-revision-healthcheck → PR | active | /api/health shows Coolify's SOURCE_COMMIT; Bun HEALTHCHECK in Dockerfile.coolify; docs/OWNER_ACTIONS.md checklist (same numbers as the Drive main file) | owner merges; Claude verifies revision + health (C-08); owner O-06 → O-08

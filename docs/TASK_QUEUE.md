@@ -1,5 +1,29 @@
 # DRONE AIR — Executable task queue
 
+## 2026-12-05 — Reconciliation against current main and owner rules
+
+- Current `main`: `ef39a229445f45f1d9fa7b57ef43a84a0f5aad61` (14 November 2026). Latest observed `Drone Air CI` on main: run `43633443650`, SUCCESS. The associated gated Coolify workflow runs `43633488949` and `43633549233` were SKIPPED; no deployment is proven by those runs.
+- All PRs are closed. #7 and #8 are merged; #6 (Resend) was merged 14 November; #5 was closed without merge. There is no open PR.
+- Drive's 4 November hosting register last recorded the live `/api/health` revision as `e6779a0` and said `/api/ready` was not yet accepted. That recorded live SHA predates current main. Current live SHA and readiness could not be fetched in this session; treat production as unverified until checked directly.
+- The connected Supabase project inventory contains five other projects but does not include `ngdcmpywualyphgrutir`; direct project lookup returned no project data. Do not use any other TAKATAK project as a substitute and do not create a replacement project.
+- The Coolify access token was recorded as rotated/invalid in Drive item O-19. No Coolify control-plane access was available in this session. Do not attempt restarts, redeploys, webhook activation or secret changes without a fresh owner-authorized access path.
+- The existing code still depends on managed Supabase Auth, PostgreSQL and Storage; this does not yet satisfy the owner's current requirement for PostgreSQL self-hosted on Coolify. No MongoDB is approved or to be introduced. A migration plan is required before claiming the requested backend architecture.
+- The merged email code uses Resend/Gmail HTTP APIs, not SMTP. Owner policy is SMTP-only. Treat email as disabled until an SMTP-only implementation and runtime configuration are verified. No external email or customer communication may be sent without Matt's explicit approval for that individual send.
+- Historical public `.env` exposure still requires owner-controlled credential rotation. Do not disable, expire or renew any existing Stripe key; no Stripe key change is authorized by this project handoff.
+- No purchase, subscription, paid project, or new service may be created. No production deployment or database mutation is authorized by this status reconciliation.
+
+### Remaining release gates
+
+1. Owner supplies access to the existing DRONE AIR data environment or confirms the intended self-hosted Coolify PostgreSQL target and grants access to it.
+2. Reconcile the current database/auth/storage architecture with self-hosted PostgreSQL on Coolify; design tenant isolation, identity, migrations, backups and private deliverables before cutover.
+3. Review historical secret exposure and let the owner rotate credentials using the provider's secure UI. Never put secrets in GitHub or chat.
+4. Replace Resend/Gmail API sending with SMTP-only transport; owner supplies SMTP configuration in Coolify secret storage.
+5. Obtain a fresh, narrowly scoped Coolify access path from Matt; verify the dedicated `droneair` resource, current build SHA, container health, and rollback target.
+6. Verify DNS/TLS and current public routes directly. Then run read-only health/readiness checks.
+7. Only after the owner authorizes each test separately: verify mission persistence, client/admin auth, cross-tenant denial, private uploads/downloads and email delivery. No external email without per-send approval.
+8. Reopen or replace the closed release-tracking issue only after confirming with the owner; issue #2 is closed as `not_planned`, not an acceptance record.
+
+
 Priority and status at 2026-10-16. Keep this list in sync with issue #2 and `WORKLOG.md`.
 
 ## P0 — Production security gates (blocked by external access)

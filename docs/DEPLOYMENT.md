@@ -60,15 +60,18 @@ The application expects:
 
 DNS/TLS configuration is provider-specific and must be verified at the actual deployment target.
 
-## Email
+## Email — mandatory SMTP-only owner requirement (2026-12-05)
 
-Transactional email uses **Resend** when the runtime-only secret `RESEND_API_KEY` is set (optional `RESEND_SENDER_EMAIL`, default `info@drone-air.ca`). Otherwise it falls back to the Google Workspace/Gmail API with server-side OAuth refresh credentials (`GOOGLE_GMAIL_CLIENT_ID`, `GOOGLE_GMAIL_CLIENT_SECRET`, `GOOGLE_GMAIL_REFRESH_TOKEN`, `GMAIL_SENDER_EMAIL`). With neither, missions are still stored and each email event records `email_not_configured`. `mission_email_events.provider` records `resend` or `gmail`.
+The owner requires **SMTP only**. The currently merged implementation in `src/lib/email/send.server.ts` sends through the Resend HTTP API or the Gmail REST API; neither is SMTP. These providers must not be configured or used for production under the current instruction.
 
-`drone-air.ca` has no Google Workspace (2026-10-28: MX `mail.drone-air.ca` at MochaHost, SPF without Google), so Resend is the intended provider. Add `drone-air.ca` as a domain in Resend and publish the records Resend shows in the DNS zone: the DKIM TXT `resend._domainkey`, plus the MX and SPF TXT records on `send`. The apex MX stays at MochaHost, so incoming mail is unchanged. Then set `RESEND_API_KEY` in Coolify as a runtime-only variable and restart.
+Before any production email is enabled:
+- replace the HTTP provider dispatch with a server-only SMTP transport;
+- define and document the exact SMTP runtime variable names without placing values in Git;
+- preserve mission-first persistence, bounded timeouts, idempotency/deduplication and truthful `mission_email_events` status;
+- keep credentials runtime-only in the dedicated Coolify app;
+- do not send any external message or test email until Matt explicitly approves that specific send and its recipient.
 
-Production email is only **PRODUCTION VERIFIED** after a real message is successfully sent as `info@drone-air.ca` and received. Mission intake must remain successful even when notification email is unavailable.
-
-Mission AI triage uses the Google Gemini API through `GEMINI_API_KEY` and degrades to human review if the provider is unavailable.
+Until the SMTP transport and its real configuration are independently verified, report transactional email as **not enabled / not verified**. Do not fall back to Resend or Gmail API.
 
 ## Rollback
 
