@@ -1,6 +1,6 @@
 # Work log
 
-- 2026-12-05 | Taktak | taktak/handoff-2026-12-05 → PR pending | active | Reconcile current main, Drive handoff, CI, Supabase access, Coolify evidence and owner constraints before any release action | Document verified blockers; no production changes, secret rotation or external email without owner approval
+- 2026-12-05 | Taktak | taktak/handoff-2026-12-05 → PR pending | PR #9 open | Reconciled current main, Drive handoff, CI, Supabase inventory, Coolify evidence and owner constraints; added dated handoff and SMTP-only release gate | Review PR #9 and run CI; production gates remain owner-dependent
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
