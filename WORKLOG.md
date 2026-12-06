@@ -1,4 +1,4 @@
-# Work log
+- 2026-12-06 | Taktak | taktak/competitive-review-2026-12-06 → PR pending | competitor review added; CI pending | Reviewed DronePatrol.ca against repository capabilities; documented recurring patrol, repeatable viewpoints, comparisons and report requirements plus architecture/security gates | Review PR and CI; implementation waits for approved self-hosted PostgreSQL/storage architecture and SMTP configuration\n# Work log
 
 - 2026-12-05 | Taktak | taktak/handoff-2026-12-05 → PR pending | PR #9 open | Reconciled current main, Drive handoff, CI, Supabase inventory, Coolify evidence and owner constraints; added dated handoff and SMTP-only release gate | Review PR #9 and run CI; production gates remain owner-dependent
 
