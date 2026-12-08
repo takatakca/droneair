@@ -12,7 +12,7 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 
 - Website: https://drone-air.ca (www redirects) — Coolify server vps2, project DRONE AIR, app `droneair`, auto-deploys `main`
 - Supabase project: `ngdcmpywualyphgrutir`. The build still uses the CI **placeholder** Supabase values: data features do not work until O-06
-- DNS zone: the old MochaHost account until O-13, then the main MochaHost account (copy prepared). Mail stays at MochaHost; info@drone-air.ca does not exist yet
+- DNS zone: the old MochaHost account until O-13, then the main MochaHost account (copy prepared). Mail stays at MochaHost; info@drone-air.ca sender mailbox and SMTP delivery remain unverified
 - The release gates in docs/DEPLOYMENT.md still apply; this file is the hands-on checklist
 
 ## 🔧 OWNER — manual work
@@ -35,11 +35,12 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - Create the first admin role the way docs/TASK_QUEUE.md (P0) describes
 - *Waits on:* O-06
 
-### O-08 · 🔧 OWNER · ❓ DECISION — Decide how drone-air sends email
-- info@drone-air.ca does not exist anywhere today
-- Option A: drone-air.ca has Google Workspace → enter GOOGLE_GMAIL_CLIENT_ID, GOOGLE_GMAIL_CLIENT_SECRET, GOOGLE_GMAIL_REFRESH_TOKEN, GMAIL_SENDER_EMAIL
-- Option B: tell Claude to switch drone-air to Resend like ocarinaspa (C-06)
-- Missions are saved either way; GEMINI_API_KEY is optional and can stay empty
+### O-08 · 🔧 OWNER · ⬜ TO DO — Configure the approved SMTP sender
+- Create/confirm the real info@drone-air.ca sender mailbox with a provider that supports implicit TLS on port 465.
+- In Coolify → Projects → DRONE AIR → production → droneair → Environment Variables, add SMTP_HOST, SMTP_PORT=465, SMTP_USER, SMTP_PASSWORD and SMTP_FROM=info@drone-air.ca as runtime-only secrets (never build-time, GitHub or chat).
+- Do not configure Resend or Gmail API/OAuth. TLS certificate validation is mandatory; port 587/plain SMTP is not supported by this implementation.
+- No real test email may be sent until Matt approves that specific message and recipient. GEMINI_API_KEY remains optional.
+- *Waits on:* SMTP sender mailbox and provider configuration
 
 ### O-13 · 🔧 OWNER · ⬜ TO DO — Retire the old MochaHost account of this domain
 - Only after this site works on Coolify; first download that account's backup
@@ -52,8 +53,10 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - “Include source commit in build” turned on for the droneair app; after the merge Claude checks /api/health shows the commit and the container is healthy (C-08)
 - *Waits on:* O-01 (merge)
 
-### C-06 · 🤖 CLAUDE · ⏳ WAITING — Switch drone-air email to Resend (code PR) if you choose option B
-- *Waits on:* O-08
+### C-06 · 🤖 CLAUDE · 🔁 IN PROGRESS — Replace Resend/Gmail HTTP transports with SMTP TLS
+- PR #11: https://github.com/takatakca/droneair/pull/11. Code and runbook are prepared; first CI failed only on obsolete provider tests, which were removed. New CI container smoke is pending.
+- No real SMTP credentials, delivery test or production configuration has been performed.
+- *Waits on:* O-08 for sender mailbox/runtime secrets
 
 ### C-08 · 🤖 CLAUDE · ⏳ WAITING — Test each site end to end after its keys are in
 - Restart/redeploy, then forms, emails, Stripe test payment, /readyz; update the GitHub notes and this main file
@@ -62,6 +65,10 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 ### C-10 · 🤖 CLAUDE · ⏳ WAITING — After the old account is retired, check that DNS and mail are served by the main MochaHost account
 - Compare the served zone with the prepared copy, re-save it if needed, then check the website and mail
 - *Waits on:* O-13
+
+### C-07 · 🤖 CLAUDE · ⏳ WAITING — Complete self-hosted PostgreSQL/Auth/Storage migration preparation and verification
+- docs/POSTGRESQL_MIGRATION.md and scripts/postgres-migration/preflight.sh are prepared only. No database connection or migration has been executed.
+- *Waits on:* Matt confirms source access and exact Coolify PostgreSQL destination, identity strategy, private object storage and backup/restore target
 
 ### C-12 · 🤖 CLAUDE · 🔁 ONGOING — Keep the notes current
 - docs/OWNER_ACTIONS.md in each repo and this main file
