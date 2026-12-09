@@ -46,8 +46,10 @@ async function sendSmtp(input: MissionEmail): Promise<SendResult> {
   if (!EMAIL_RE.test(input.to) || !EMAIL_RE.test(from) || /[\r\n]/.test(host))
     return {status:"failed",provider:"smtp",errorCode:"smtp_invalid_address",errorSummary:"SMTP sender or recipient configuration is invalid."};
   let socket: TLSSocket | undefined, reader: ReturnType<typeof createInterface> | undefined;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
     socket=tlsConnect({host,port,servername:host,rejectUnauthorized:true,minVersion:"TLSv1.2"});
+    deadline = setTimeout(() => socket?.destroy(new Error("smtp_timeout")), TIMEOUT_MS);
     socket.setTimeout(TIMEOUT_MS,()=>socket?.destroy(new Error("smtp_timeout")));
     await new Promise<void>((resolve,reject)=>{socket?.once("secureConnect",resolve);socket?.once("error",reject);});
     reader=createInterface({input:socket,crlfDelay:Infinity});
@@ -65,7 +67,7 @@ async function sendSmtp(input: MissionEmail): Promise<SendResult> {
     const message=error instanceof Error?error.message:"smtp_transport_error";
     // No retry: a lost final SMTP response after DATA is ambiguous and retrying may duplicate mail.
     return {status:"failed",provider:"smtp",errorCode:message.startsWith("smtp_")?message.slice(0,80):"smtp_transport_error",errorSummary:message.startsWith("smtp_")?message.slice(0,240):"SMTP TLS connection or delivery failed."};
-  } finally { reader?.close(); socket?.end(); socket?.destroy(); }
+  } finally { if (deadline) clearTimeout(deadline); reader?.close(); socket?.end(); socket?.destroy(); }
 }
 /** Called after durable mission persistence; SMTP failure never discards a mission. */
 export async function sendMissionEmail(input: MissionEmail): Promise<SendResult> { return sendSmtp(input); }
