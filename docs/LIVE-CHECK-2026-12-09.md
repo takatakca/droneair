@@ -33,3 +33,10 @@ Read-only verification by Taktak. No configuration, DNS, deployment or database 
 
 Status: PARTIALLY LIVE — public website and process healthy; DB readiness unavailable; not 100% complete.
 — Taktak
+
+
+## Follow-up — TLS and latest PR CI
+- SSL Labs API completed: endpoint 209.145.49.63 grade A, no warnings, supported TLS 1.2 and TLS 1.3. Certificate chain trust paths were reported trusted in Mozilla, Apple, Android, Java and Windows root stores. This validates chain trust and TLS configuration; exact leaf certificate validity dates were not present in the endpoint summary and are not asserted here.
+- PR #11 latest head at 10:32 HNE: `58bc9f156855944bc15dacd5c275897f9d1bda19`, still OPEN, unmerged, mergeable=true.
+- Latest GitHub Actions run for that head: `48338272429` COMPLETED / SUCCESS. Both `validate` and `Coolify container build` jobs succeeded; Docker image was built but not published, and HTTP smoke ran only in CI.
+- Production `/api/ready` remains HTTP 503, so this is not a 100% release. PR #11 remains unmerged and production continues serving main SHA `7021667318187beaae88e20296abe159a97104e6`.
