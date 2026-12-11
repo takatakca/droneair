@@ -283,8 +283,9 @@ export const Route = createFileRoute("/api/public/mission-request")({
           ...(ackResult.errorSummary ? { error_summary: ackResult.errorSummary } : {}),
         });
 
-        await supabaseAdmin.from("mission_email_events").insert(events);
-        await supabaseAdmin
+        const { error: eventError } = await supabaseAdmin.from("mission_email_events").insert(events);
+        if (eventError) console.error("mission email event persistence failed");
+        const { data: updatedMission, error: updateError } = await supabaseAdmin
           .from("mission_requests")
           .update({
             lead_priority: triage.leadPriority,
@@ -299,7 +300,11 @@ export const Route = createFileRoute("/api/public/mission-request")({
             customer_ack_status: ackResult.status,
             email_attempts: 1,
           })
-          .eq("id", inserted.id);
+          .eq("id", inserted.id)
+          .select("id")
+          .maybeSingle();
+        const journalComplete = !eventError && !updateError && updatedMission?.id === inserted.id;
+        if (!journalComplete) console.error("mission notification journal incomplete; manual reconciliation required");
 
         // Storage already succeeded: a delivery failure must not lose the lead.
         return json({
@@ -307,6 +312,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           id: inserted.id,
           emailSent: internalResult.status === "sent",
           acknowledgmentSent: ackResult.status === "sent",
+          journalComplete,
         });
       },
     },
