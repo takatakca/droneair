@@ -14,6 +14,7 @@ import {
 import { triageMissionRequest } from "@/lib/ai/mission-ai.server";
 import { sendMissionEmail, type EmailEventType } from "@/lib/email/send.server";
 import { customerAcknowledgment, internalNotification, type MissionEmailData } from "@/lib/email/templates.server";
+import { attemptNotification, persistMissionJournal } from "@/lib/mission-journal";
 import { COMPANY } from "@/lib/company";
 
 const BUCKET = "mission-attachments";
@@ -198,7 +199,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
         const events: EventRow[] = [];
 
         // 1. Assisted triage (never blocks storage; failure means human review).
-        const triage = await triageMissionRequest({
+        const triage = await attemptNotification(() => triageMissionRequest({
           name: data.name,
           company: data.company || null,
           preferredLanguage: data.preferredLanguage,
@@ -207,15 +208,17 @@ export const Route = createFileRoute("/api/public/mission-request")({
           area: data.area || null,
           desiredDate: data.date || null,
           description: data.message,
-        });
+        }), { leadPriority: "normal", leadType: "other", summary: "", followUpQuestions: [], customerParagraph: null, humanReviewRequired: true, ok: false });
 
         // 2. Time-limited signed link so the attachment is never emailed as a file.
         let attachmentLink: string | null = null;
         if (attachmentPath) {
-          const { data: signed } = await supabaseAdmin.storage
-            .from(BUCKET)
-            .createSignedUrl(attachmentPath, ATTACHMENT_LINK_TTL_SECONDS);
-          attachmentLink = signed?.signedUrl ?? null;
+          const path = attachmentPath;
+          attachmentLink = await attemptNotification(async () => {
+            const { data: signed, error } = await supabaseAdmin.storage
+              .from(BUCKET).createSignedUrl(path, ATTACHMENT_LINK_TTL_SECONDS);
+            return error ? null : signed?.signedUrl ?? null;
+          }, null);
         }
 
         const emailData: MissionEmailData = {
@@ -243,14 +246,14 @@ export const Route = createFileRoute("/api/public/mission-request")({
 
         // 3. Internal notification to DRONE AIR.
         const internal = internalNotification(emailData);
-        const internalResult = await sendMissionEmail({
+        const internalResult = await attemptNotification(() => sendMissionEmail({
           to: COMPANY.email,
           subject: internal.subject,
           html: internal.html,
           text: internal.text,
           idempotencyKey: `mission-internal-${inserted.id}`,
           label: "internal_notification",
-        });
+        }), { status: "failed", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "internal_notification",
@@ -264,14 +267,14 @@ export const Route = createFileRoute("/api/public/mission-request")({
 
         // 4. Customer acknowledgment in the requester's language.
         const ack = customerAcknowledgment(emailData, triage.customerParagraph);
-        const ackResult = await sendMissionEmail({
+        const ackResult = await attemptNotification(() => sendMissionEmail({
           to: emailData.email,
           subject: ack.subject,
           html: ack.html,
           text: ack.text,
           idempotencyKey: `mission-ack-${inserted.id}`,
           label: "customer_acknowledgment",
-        });
+        }), { status: "failed", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "customer_acknowledgment",
@@ -283,8 +286,9 @@ export const Route = createFileRoute("/api/public/mission-request")({
           ...(ackResult.errorSummary ? { error_summary: ackResult.errorSummary } : {}),
         });
 
-        await supabaseAdmin.from("mission_email_events").insert(events);
-        await supabaseAdmin
+        const journalComplete = await persistMissionJournal(inserted.id,
+          () => supabaseAdmin.from("mission_email_events").insert(events),
+          () => supabaseAdmin
           .from("mission_requests")
           .update({
             lead_priority: triage.leadPriority,
@@ -299,7 +303,10 @@ export const Route = createFileRoute("/api/public/mission-request")({
             customer_ack_status: ackResult.status,
             email_attempts: 1,
           })
-          .eq("id", inserted.id);
+          .eq("id", inserted.id)
+          .select("id")
+          .maybeSingle());
+        if (!journalComplete) console.error("mission notification journal incomplete; manual reconciliation required");
 
         // Storage already succeeded: a delivery failure must not lose the lead.
         return json({
@@ -307,6 +314,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           id: inserted.id,
           emailSent: internalResult.status === "sent",
           acknowledgmentSent: ackResult.status === "sent",
+          journalComplete,
         });
       },
     },
