@@ -14,6 +14,7 @@ import {
 import { triageMissionRequest } from "@/lib/ai/mission-ai.server";
 import { sendMissionEmail, type EmailEventType } from "@/lib/email/send.server";
 import { customerAcknowledgment, internalNotification, type MissionEmailData } from "@/lib/email/templates.server";
+import { attemptNotification, persistMissionJournal } from "@/lib/mission-journal";
 import { COMPANY } from "@/lib/company";
 
 const BUCKET = "mission-attachments";
@@ -243,14 +244,14 @@ export const Route = createFileRoute("/api/public/mission-request")({
 
         // 3. Internal notification to DRONE AIR.
         const internal = internalNotification(emailData);
-        const internalResult = await sendMissionEmail({
+        const internalResult = await attemptNotification(() => sendMissionEmail({
           to: COMPANY.email,
           subject: internal.subject,
           html: internal.html,
           text: internal.text,
           idempotencyKey: `mission-internal-${inserted.id}`,
           label: "internal_notification",
-        });
+        }), { status: "failed", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "internal_notification",
@@ -271,7 +272,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           text: ack.text,
           idempotencyKey: `mission-ack-${inserted.id}`,
           label: "customer_acknowledgment",
-        });
+        }), { status: "failed", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "customer_acknowledgment",
@@ -283,9 +284,9 @@ export const Route = createFileRoute("/api/public/mission-request")({
           ...(ackResult.errorSummary ? { error_summary: ackResult.errorSummary } : {}),
         });
 
-        const { error: eventError } = await supabaseAdmin.from("mission_email_events").insert(events);
-        if (eventError) console.error("mission email event persistence failed");
-        const { data: updatedMission, error: updateError } = await supabaseAdmin
+        const journalComplete = await persistMissionJournal(inserted.id,
+          () => supabaseAdmin.from("mission_email_events").insert(events),
+          () => supabaseAdmin
           .from("mission_requests")
           .update({
             lead_priority: triage.leadPriority,
@@ -302,8 +303,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           })
           .eq("id", inserted.id)
           .select("id")
-          .maybeSingle();
-        const journalComplete = !eventError && !updateError && updatedMission?.id === inserted.id;
+          .maybeSingle());
         if (!journalComplete) console.error("mission notification journal incomplete; manual reconciliation required");
 
         // Storage already succeeded: a delivery failure must not lose the lead.
