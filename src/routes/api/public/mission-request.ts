@@ -265,7 +265,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
 
         // 4. Customer acknowledgment in the requester's language.
         const ack = customerAcknowledgment(emailData, triage.customerParagraph);
-        const ackResult = await sendMissionEmail({
+        const ackResult = await attemptNotification(() => sendMissionEmail({
           to: emailData.email,
           subject: ack.subject,
           html: ack.html,
