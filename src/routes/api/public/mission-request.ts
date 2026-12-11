@@ -199,7 +199,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
         const events: EventRow[] = [];
 
         // 1. Assisted triage (never blocks storage; failure means human review).
-        const triage = await triageMissionRequest({
+        const triage = await attemptNotification(() => triageMissionRequest({
           name: data.name,
           company: data.company || null,
           preferredLanguage: data.preferredLanguage,
@@ -208,15 +208,17 @@ export const Route = createFileRoute("/api/public/mission-request")({
           area: data.area || null,
           desiredDate: data.date || null,
           description: data.message,
-        });
+        }), { leadPriority: "normal", leadType: "other", summary: "", followUpQuestions: [], customerParagraph: null, humanReviewRequired: true, ok: false });
 
         // 2. Time-limited signed link so the attachment is never emailed as a file.
         let attachmentLink: string | null = null;
         if (attachmentPath) {
-          const { data: signed } = await supabaseAdmin.storage
-            .from(BUCKET)
-            .createSignedUrl(attachmentPath, ATTACHMENT_LINK_TTL_SECONDS);
-          attachmentLink = signed?.signedUrl ?? null;
+          const path = attachmentPath;
+          attachmentLink = await attemptNotification(async () => {
+            const { data: signed, error } = await supabaseAdmin.storage
+              .from(BUCKET).createSignedUrl(path, ATTACHMENT_LINK_TTL_SECONDS);
+            return error ? null : signed?.signedUrl ?? null;
+          }, null);
         }
 
         const emailData: MissionEmailData = {
