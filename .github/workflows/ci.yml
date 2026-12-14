@@ -51,6 +51,18 @@ jobs:
       - name: Validate PostgreSQL preflight shell syntax
         run: bash -n scripts/postgres-migration/preflight.sh
 
+      - name: Validate embedded PostgreSQL preflight Python syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          script = Path("scripts/postgres-migration/preflight.sh").read_text(encoding="utf-8")
+          marker = "<<'PY'\\n"
+          if marker not in script:
+              raise SystemExit("PostgreSQL preflight Python block was not found")
+          source = script.split(marker, 1)[1].split("\\nPY\\n", 1)[0]
+          compile(source, "preflight-connection-setup", "exec")
+          PY
+
       # Build first so TanStack's file-route generator refreshes routeTree.gen.ts
       # before the standalone TypeScript pass sees new routes.
       - name: Production build
