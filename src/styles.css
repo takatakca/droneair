@@ -413,3 +413,10 @@
 #main-content:focus {
   outline: none !important;
 }
+
+
+/* Inline links must remain distinguishable without relying on color alone. */
+a.text-primary {
+  text-decoration-line: underline;
+  text-underline-offset: 0.25rem;
+}
