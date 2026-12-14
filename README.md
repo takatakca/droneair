@@ -101,12 +101,13 @@ Mission AI variables:
 - `GEMINI_API_KEY`
 - `MISSION_AI_MODEL` (optional; defaults to `gemini-2.5-flash`)
 
-Google Workspace / Gmail variables:
+SMTP implicit TLS variables (runtime-only secrets; port 465):
 
-- `GOOGLE_GMAIL_CLIENT_ID`
-- `GOOGLE_GMAIL_CLIENT_SECRET`
-- `GOOGLE_GMAIL_REFRESH_TOKEN`
-- `GMAIL_SENDER_EMAIL` (normally `info@drone-air.ca`)
+- `SMTP_HOST`
+- `SMTP_PORT=465`
+- `SMTP_USER`
+- `SMTP_PASSWORD`
+- `SMTP_FROM` (normally `info@drone-air.ca`)
 
 Because a populated `.env` was historically committed to this public repository, every secret that ever appeared in that file must be rotated before production. Removing the file from the latest commit does not remove it from Git history.
 
