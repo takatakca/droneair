@@ -53,6 +53,9 @@ jobs:
       - name: Production build
         run: bun run build
 
+      - name: Frontend bundle budgets
+        run: node scripts/check-bundle-budget.mjs
+
       - name: TypeScript
         run: bunx tsc --noEmit
 
