@@ -64,7 +64,7 @@ function AdminMissions() {
 
       <div className="mt-10 grid gap-10 xl:grid-cols-[minmax(20rem,0.85fr)_minmax(0,1.15fr)]">
         <div>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} aria-label={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
           <div className="mt-5 border-y border-border">
             {filtered.map((m) => (
               <button type="button" key={m.id} onClick={() => { setSelectedId(m.id); setCreatedClientId(null); }} className="w-full border-b border-border py-5 text-left last:border-b-0 hover:text-primary">
@@ -93,6 +93,7 @@ function AdminMissions() {
                 </div>
                 <select
                   value={selected.submissionStatus}
+                  aria-label={p.requestStatus}
                   onChange={async (e) => { await setStatus({ data: { missionId: selected.id, status: e.target.value } }); await refresh(); }}
                   className="border border-border bg-background px-3 py-2 text-sm text-foreground"
                 >

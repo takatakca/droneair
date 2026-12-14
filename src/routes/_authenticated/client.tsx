@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
+import { SkipLink } from "@/components/SkipLink";
 import { supabase } from "@/integrations/supabase/client";
 import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/client")({
 });
 
 function ClientArea() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const p = t.portal.client;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -30,8 +31,9 @@ function ClientArea() {
   const download = useServerFn(requestFileDownload);
   const [projectFilter, setProjectFilter] = useState("all");
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["portal-overview"],
     queryFn: () => fetchOverview({}),
   });
@@ -45,9 +47,16 @@ function ClientArea() {
 
   async function onDownload(fileId: string) {
     setPendingId(fileId);
+    setDownloadError(null);
     try {
       const result = await download({ data: { fileId } });
-      window.open(result.url, "_blank", "noopener,noreferrer");
+      window.location.assign(result.url);
+    } catch {
+      setDownloadError(
+        lang === "fr"
+          ? "Le téléchargement n’a pas pu être préparé. Réessayez."
+          : "The download could not be prepared. Please try again.",
+      );
     } finally {
       setPendingId(null);
     }
@@ -59,8 +68,9 @@ function ClientArea() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <SkipLink />
       <header className="border-b border-border">
-        <div className="mx-auto flex min-h-16 w-full max-w-[92rem] items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex min-h-16 w-full max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
           <Link to="/" aria-label={COMPANY.name}>
             <Logo size="sm" />
           </Link>
@@ -82,19 +92,24 @@ function ClientArea() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[92rem] flex-1 px-5 py-14 sm:px-8 sm:py-20">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[92rem] flex-1 px-5 py-14 sm:px-8 sm:py-20">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{p.title}</p>
         <h1 className="mt-5 max-w-4xl text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-6xl">
           {p.welcome}
           {data?.profile.firstName ? `, ${data.profile.firstName}` : ""}.
         </h1>
 
+        {downloadError ? <p role="alert" className="mt-8 text-sm text-destructive">{downloadError}</p> : null}
+
         {isLoading ? (
-          <p className="mt-12 text-sm text-muted-foreground">{p.preparing}</p>
+          <p role="status" className="mt-12 text-sm text-muted-foreground">{p.preparing}</p>
         ) : isError ? (
-          <p role="alert" className="mt-12 text-sm text-destructive">
-            {t.portal.auth.genericError}
-          </p>
+          <div role="alert" className="mt-12">
+            <p className="text-sm text-destructive">{t.portal.auth.genericError}</p>
+            <button type="button" className="link-arrow mt-4" onClick={() => void refetch()}>
+              {lang === "fr" ? "Réessayer" : "Try again"}
+            </button>
+          </div>
         ) : (data?.clients.length ?? 0) === 0 ? (
           <p className="mt-12 max-w-xl border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
             {p.noClient}
@@ -161,12 +176,13 @@ function ClientArea() {
                         </p>
                       </div>
                       <span className="text-xs text-muted-foreground">
-                        {file.publishedAt ? new Date(file.publishedAt).toLocaleDateString() : "—"}
+                        {file.publishedAt ? new Date(file.publishedAt).toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA") : "—"}
                       </span>
                       <button
                         type="button"
                         onClick={() => onDownload(file.id)}
                         disabled={pendingId === file.id}
+                        aria-label={`${pendingId === file.id ? p.preparing : p.download}: ${file.displayName}`}
                         className="link-arrow"
                       >
                         {pendingId === file.id ? p.preparing : p.download}

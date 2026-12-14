@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
+import { SkipLink } from "@/components/SkipLink";
 import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
 import { getPortalProject, requestFileDownload } from "@/lib/portal/client.functions";
@@ -24,6 +25,7 @@ function ClientProjectPage() {
   const fetchProject = useServerFn(getPortalProject);
   const download = useServerFn(requestFileDownload);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const query = useQuery({
     queryKey: ["portal-project", projectId],
@@ -33,9 +35,16 @@ function ClientProjectPage() {
 
   async function onDownload(fileId: string) {
     setPendingId(fileId);
+    setDownloadError(null);
     try {
       const result = await download({ data: { fileId } });
-      window.open(result.url, "_blank", "noopener,noreferrer");
+      window.location.assign(result.url);
+    } catch {
+      setDownloadError(
+        lang === "fr"
+          ? "Le téléchargement n’a pas pu être préparé. Réessayez."
+          : "The download could not be prepared. Please try again.",
+      );
     } finally {
       setPendingId(null);
     }
@@ -43,18 +52,21 @@ function ClientProjectPage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <SkipLink />
       <header className="border-b border-border">
-        <div className="mx-auto flex min-h-16 max-w-[92rem] items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <div className="mx-auto flex min-h-16 max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
           <Link to="/" aria-label={COMPANY.name}><Logo size="sm" /></Link>
           <LanguageToggle />
         </div>
       </header>
 
-      <main className="mx-auto max-w-[92rem] px-5 py-14 sm:px-8 sm:py-20">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[92rem] px-5 py-14 sm:px-8 sm:py-20">
         <Link to="/client" className="link-arrow">{p.back}</Link>
 
+        {downloadError ? <p role="alert" className="mt-8 text-sm text-destructive">{downloadError}</p> : null}
+
         {query.isLoading ? (
-          <p className="mt-12 text-sm text-muted-foreground">{p.preparing}</p>
+          <p role="status" className="mt-12 text-sm text-muted-foreground">{p.preparing}</p>
         ) : query.isError || !query.data ? (
           <p role="alert" className="mt-12 text-sm text-destructive">{p.notFound}</p>
         ) : (
@@ -84,8 +96,14 @@ function ClientProjectPage() {
                         <p className="truncate font-medium">{file.displayName}</p>
                         <p className="mt-1 text-xs text-muted-foreground">{file.category} · {formatBytes(file.sizeBytes)} · v{file.version}</p>
                       </div>
-                      <span className="text-xs text-muted-foreground">{file.publishedAt ? `${p.published} ${new Date(file.publishedAt).toLocaleDateString()}` : "—"}</span>
-                      <button type="button" onClick={() => onDownload(file.id)} disabled={pendingId === file.id} className="link-arrow">
+                      <span className="text-xs text-muted-foreground">{file.publishedAt ? `${p.published} ${new Date(file.publishedAt).toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA")}` : "—"}</span>
+                      <button
+                        type="button"
+                        onClick={() => onDownload(file.id)}
+                        disabled={pendingId === file.id}
+                        aria-label={`${pendingId === file.id ? p.preparing : p.download}: ${file.displayName}`}
+                        className="link-arrow"
+                      >
                         {pendingId === file.id ? p.preparing : p.download}
                       </button>
                     </li>
