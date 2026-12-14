@@ -6,7 +6,6 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { SkipLink } from "@/components/SkipLink";
 import { supabase } from "@/integrations/supabase/client";
-import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
 import { getAdminAccess } from "@/lib/portal/admin-ops.functions";
 import { portalCopy } from "@/lib/portal/copy";
@@ -66,7 +65,7 @@ export function AdminShell() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 max-w-[96rem] items-center justify-between gap-5 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}>
+          <Link to="/">
             <Logo size="sm" />
           </Link>
           <div className="flex items-center gap-5">

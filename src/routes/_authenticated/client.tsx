@@ -7,7 +7,6 @@ import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { SkipLink } from "@/components/SkipLink";
 import { supabase } from "@/integrations/supabase/client";
-import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
 import { getPortalOverview, requestFileDownload } from "@/lib/portal/client.functions";
 import { formatBytes } from "@/lib/portal/constants";
@@ -71,7 +70,7 @@ function ClientArea() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 w-full max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}>
+          <Link to="/">
             <Logo size="sm" />
           </Link>
           <div className="flex items-center gap-5">

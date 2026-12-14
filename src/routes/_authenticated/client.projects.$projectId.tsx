@@ -6,7 +6,6 @@ import { useState } from "react";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { SkipLink } from "@/components/SkipLink";
-import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
 import { getPortalProject, requestFileDownload } from "@/lib/portal/client.functions";
 import { formatBytes } from "@/lib/portal/constants";
@@ -55,7 +54,7 @@ function ClientProjectPage() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}><Logo size="sm" /></Link>
+          <Link to="/"><Logo size="sm" /></Link>
           <LanguageToggle />
         </div>
       </header>
