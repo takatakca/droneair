@@ -18,6 +18,8 @@ for (const route of routes) {
   test(`axe + no horizontal overflow: ${route}`, async ({ page }) => {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("body")).toContainText("DRONE AIR");
+    // Audit the stable state rather than sampling reveal/fade opacity mid-transition.
+    await page.waitForTimeout(900);
 
     const violations = (
       await new AxeBuilder({ page })
@@ -57,7 +59,7 @@ test("mobile navigation traps focus, closes with Escape and releases on desktop 
   await expect(dialog.getByRole("link").first()).toBeFocused();
 
   await page.keyboard.press("Shift+Tab");
-  await expect(dialog.getByRole("button", { name: "English" })).toBeFocused();
+  await expect(dialog.getByRole("button", { name: /English/ })).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
