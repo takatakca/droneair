@@ -71,7 +71,7 @@ function ClientArea() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 w-full max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={COMPANY.name}>
+          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}>
             <Logo size="sm" />
           </Link>
           <div className="flex items-center gap-5">
