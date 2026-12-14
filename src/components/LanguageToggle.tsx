@@ -18,7 +18,7 @@ export function LanguageToggle({ className }: { className?: string }) {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          aria-label={l === "fr" ? "Français" : "English"}
+          aria-label={l === "fr" ? "FR — Français" : "EN — English"}
           className={cn(
             "rounded-[2px] px-2.5 py-1 uppercase transition-colors",
             lang === l
