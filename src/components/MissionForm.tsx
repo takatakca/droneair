@@ -28,6 +28,7 @@ export function MissionForm() {
   const f = t.contact.form;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>(f.errorBody);
+  const [acknowledgmentSent, setAcknowledgmentSent] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const startedAt = useRef<number>(Date.now());
 
@@ -69,10 +70,11 @@ export function MissionForm() {
         body: data,
       });
       const payload = (await response.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; acknowledgmentSent?: boolean }
         | null;
 
       if (response.ok && payload?.ok) {
+        setAcknowledgmentSent(payload.acknowledgmentSent === true);
         setStatus("sent");
         return;
       }
@@ -105,6 +107,9 @@ export function MissionForm() {
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           {f.confirmBody}
         </p>
+        <p className="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground">
+          {acknowledgmentSent ? f.confirmEmailSent : f.confirmEmailNotSent}
+        </p>
         <p className="mt-4 max-w-md text-xs leading-relaxed text-muted-foreground">{f.noBackend}</p>
         <div className="hairline mt-8 space-y-2 pt-6 font-mono text-sm">
           <a href={COMPANY.phoneHref} className="block text-foreground hover:text-primary">
@@ -128,6 +133,7 @@ export function MissionForm() {
           onClick={() => {
             setStatus("idle");
             setErrors({});
+            setAcknowledgmentSent(false);
             startedAt.current = Date.now();
           }}
           className="link-arrow mt-8"
