@@ -55,7 +55,7 @@ function ClientProjectPage() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 max-w-[92rem] flex-wrap items-center justify-between gap-4 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={COMPANY.name}><Logo size="sm" /></Link>
+          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}><Logo size="sm" /></Link>
           <LanguageToggle />
         </div>
       </header>
