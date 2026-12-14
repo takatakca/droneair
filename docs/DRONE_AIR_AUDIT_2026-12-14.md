@@ -121,7 +121,7 @@ Sources web récupérées : https://drone-air.ca/privacy ; https://drone-air.ca/
 - Les routes /api/health, /api/ready, /sitemap.xml, /robots.txt, /login, /client, /admin, /signup, /forgot-password et /reset-password n'ont pas fourni de réponse lisible par le lecteur web pendant cette passe. Le lecteur ne fournit pas de code HTTP pour ces échecs.
 - coolify.takatak.ca/login est inaccessible via le lecteur web. La liste des onglets du navigateur connecté ne présente pas de session Coolify ni de page Drone Air. Aucun login/logout n'a été tenté.
 - Le dernier checkpoint horodaté antérieur (08:15 EST) consignait /api/health 200 avec revision 7021667318187beaae88e20296abe159a97104e6 et /api/ready 503. Ce résultat reste historique, non re-sondé par une réponse HTTP fraîche dans cette passe.
-- L'inventaire Supabase connecté est vide; le projet DRONE AIR ngdcmpywualyphgrutir reste non accessible (permission denied). Aucun schéma, migration, journal DB ou donnée de production n'a été lu.
+- L'inventaire Supabase connecté retourne cinq projets non liés à DRONE AIR (FESTI ICE, takatak-foodhub, TAKATAK STAGING, TAKATAK User Official Dashboard V1, ALKAO); la référence ngdcmpywualyphgrutir n'y figure pas. L'appel direct get_project pour cette référence est refusé (permission denied). Aucun schéma, migration, journal DB ou donnée de production DRONE AIR n'a été lu.
 
 ### Code — contrôles statiques supplémentaires
 - Les 10 routes publiques du sitemap existent dans l'arbre TanStack et les versions FR/EN utilisent les fonctions SEO/canonical/hreflang. __root.tsx définit le viewport mobile.
