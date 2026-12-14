@@ -63,6 +63,12 @@ jobs:
           compile(source, "preflight-connection-setup", "exec")
           PY
 
+      - name: Exercise PostgreSQL preflight credential parser without network
+        env:
+          DRONE_AIR_SOURCE_DATABASE_URL: "postgresql://test_user:source%3Apassword@127.0.0.1:5432/source_db?sslmode=require"
+          DRONE_AIR_TARGET_DATABASE_URL: "postgresql://target_user:target%3Apassword@127.0.0.1:5432/target_db?sslmode=verify-full"
+        run: bash scripts/postgres-migration/preflight.sh --prepare-only
+
       # Build first so TanStack's file-route generator refreshes routeTree.gen.ts
       # before the standalone TypeScript pass sees new routes.
       - name: Production build
