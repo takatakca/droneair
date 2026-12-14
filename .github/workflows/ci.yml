@@ -2,7 +2,7 @@ name: Drone Air CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, "taktak/smtp-postgres-prep-2026-12-08"]
   push:
     branches:
       - main
