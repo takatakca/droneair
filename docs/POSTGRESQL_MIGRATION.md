@@ -23,3 +23,5 @@ The existing supabase/migrations/20261014180000_lock_profile_identity.sql is Sup
 
 ## Read-only preflight
 scripts/postgres-migration/preflight.sh checks connectivity/version only. It does not export, create, alter, delete or migrate data. It has not been run because source/destination access has not been supplied.
+
+The read-only preflight uses temporary, mode-0600 libpq service/password files (`PGSERVICEFILE` and `PGPASSFILE`) and passes only service names to `psql`; database passwords are not placed in process arguments or printed. It defaults to TLS-required connections and rejects non-TLS `sslmode` values. The temporary files are removed on exit. The preflight remains unrun until scoped source/target access is supplied.
