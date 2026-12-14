@@ -4,7 +4,6 @@ set +x
 
 : "${DRONE_AIR_SOURCE_DATABASE_URL:?Set source URL through a secure environment; never commit it or put it in shell history}"
 : "${DRONE_AIR_TARGET_DATABASE_URL:?Set target Coolify PostgreSQL URL through a secure environment; never commit it or put it in shell history}"
-command -v psql >/dev/null 2>&1 || { echo "ERROR: psql is required"; exit 1; }
 command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required to prepare a protected libpq password file"; exit 1; }
 
 umask 077
@@ -16,6 +15,7 @@ trap 'rm -rf "$tmpdir"' EXIT
 python3 - "$tmpdir/pg_service.conf" "$tmpdir/pgpass" <<'PY'
 import os
 import sys
+import stat
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -81,10 +81,19 @@ service_path.write_text("\n".join(services), encoding="utf-8")
 pass_path.write_text("\n".join(password_entries) + "\n", encoding="utf-8")
 os.chmod(service_path, 0o600)
 os.chmod(pass_path, 0o600)
+if stat.S_IMODE(service_path.stat().st_mode) != 0o600 or stat.S_IMODE(pass_path.stat().st_mode) != 0o600:
+    raise SystemExit("ERROR: temporary libpq files must be mode 0600")
 PY
 
 export PGSERVICEFILE="$tmpdir/pg_service.conf"
 export PGPASSFILE="$tmpdir/pgpass"
+
+if [[ "${1:-}" == "--prepare-only" ]]; then
+  echo "Prepared protected libpq files; no database connection attempted."
+  exit 0
+fi
+
+command -v psql >/dev/null 2>&1 || { echo "ERROR: psql is required"; exit 1; }
 
 echo "Checking source PostgreSQL connectivity (read-only)..."
 psql "service=drone_air_source" -X -v ON_ERROR_STOP=1 -Atc "SELECT 'source', current_database(), current_setting('server_version');"
