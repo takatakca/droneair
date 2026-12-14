@@ -6,6 +6,8 @@ test("route uses journal helper and never sends again after journaling", () => {
   assert.match(source, /persistMissionJournal\(inserted.id/);
   assert.match(source, /journalComplete,/);
   assert.match(source, /transport_outcome_unknown/);
+  assert.match(source, /acknowledgmentStatus: ackResult.status/);
+  assert.match(source, /status: "unknown", errorCode: "transport_outcome_unknown"/);
   const tail = source.slice(source.indexOf("const journalComplete ="));
   assert.ok(!tail.includes("sendMissionEmail("));
   assert.ok(tail.includes("ok: true"));

@@ -253,7 +253,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           text: internal.text,
           idempotencyKey: `mission-internal-${inserted.id}`,
           label: "internal_notification",
-        }), { status: "failed", errorCode: "transport_outcome_unknown" });
+        }), { status: "unknown", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "internal_notification",
@@ -274,7 +274,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           text: ack.text,
           idempotencyKey: `mission-ack-${inserted.id}`,
           label: "customer_acknowledgment",
-        }), { status: "failed", errorCode: "transport_outcome_unknown" });
+        }), { status: "unknown", errorCode: "transport_outcome_unknown" });
         events.push({
           mission_request_id: inserted.id,
           event_type: "customer_acknowledgment",
@@ -313,6 +313,7 @@ export const Route = createFileRoute("/api/public/mission-request")({
           ok: true,
           id: inserted.id,
           emailSent: internalResult.status === "sent",
+          acknowledgmentStatus: ackResult.status,
           acknowledgmentSent: ackResult.status === "sent",
           journalComplete,
         });

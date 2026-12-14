@@ -165,6 +165,7 @@ export const copy = {
           "Merci. Votre demande a été reçue par DRONE AIR. Notre équipe examinera les renseignements fournis et communiquera avec vous concernant les prochaines étapes. Aucune mission, aucun prix et aucune disponibilité ne sont confirmés automatiquement.",
         confirmEmailSent: "Un courriel de confirmation a été envoyé à l’adresse indiquée.",
         confirmEmailNotSent: "Aucun courriel de confirmation n’a été envoyé. Votre demande a été reçue; pour une réponse rapide, appelez le (514) 448-2825 ou écrivez à info@drone-air.ca.",
+        confirmEmailUnknown: "Votre demande a été reçue, mais la livraison du courriel de confirmation n’a pas pu être confirmée. Ne renvoyez pas le formulaire; appelez le (514) 448-2825 ou écrivez à info@drone-air.ca pour vérifier.",
         again: "Envoyer une autre demande",
         services: [
           "Inspection de terrain",
@@ -453,6 +454,7 @@ export const copy = {
           "Thank you. Your request has been received by DRONE AIR. Our team will review the information provided and contact you about next steps. No mission, price, or availability is confirmed automatically.",
         confirmEmailSent: "A confirmation email was sent to the address you provided.",
         confirmEmailNotSent: "No confirmation email was sent. Your request has been received; for a prompt response, call (514) 448-2825 or write to info@drone-air.ca.",
+        confirmEmailUnknown: "Your request was received, but delivery of the confirmation email could not be confirmed. Do not submit the form again; call (514) 448-2825 or write to info@drone-air.ca to verify.",
         again: "Send another request",
         services: [
           "Land inspection",
