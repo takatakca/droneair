@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n";
 
 type AuthContext = "signIn" | "signUp" | "resetRequest" | "passwordUpdate";
-type AuthErrorLike = { code?: string | null; status?: number | null };
+type AuthErrorLike = { code?: string | null; name?: string | null; status?: number | null };
 
 const messages = {
   fr: {
@@ -32,6 +32,10 @@ export function authErrorMessage(error: unknown, lang: Lang, context: AuthContex
     error && typeof error === "object" && "code" in error
       ? String((error as AuthErrorLike).code ?? "")
       : "";
+  const name =
+    error && typeof error === "object" && "name" in error
+      ? String((error as AuthErrorLike).name ?? "")
+      : "";
 
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit" || code === "too_many_requests") {
     return copy.rateLimited;
@@ -44,7 +48,8 @@ export function authErrorMessage(error: unknown, lang: Lang, context: AuthContex
   if (context === "signUp" && (code === "user_already_exists" || code === "email_exists")) return copy.accountExists;
   if (
     context === "passwordUpdate" &&
-    ["session_not_found", "otp_expired", "bad_jwt", "invalid_grant", "flow_state_expired"].includes(code)
+    (name === "AuthSessionMissingError" ||
+      ["session_not_found", "otp_expired", "bad_jwt", "invalid_grant", "flow_state_expired"].includes(code))
   ) {
     return copy.resetExpired;
   }
