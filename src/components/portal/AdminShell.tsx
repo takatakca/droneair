@@ -66,7 +66,7 @@ export function AdminShell() {
       <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex min-h-16 max-w-[96rem] items-center justify-between gap-5 px-5 py-3 sm:px-8">
-          <Link to="/" aria-label={COMPANY.name}>
+          <Link to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`}>
             <Logo size="sm" />
           </Link>
           <div className="flex items-center gap-5">
