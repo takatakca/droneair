@@ -28,6 +28,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, []);
 
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (media.matches) setOpen(false);
+    };
+    closeOnDesktop();
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
 
     if (!open) return () => {
@@ -123,7 +133,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           ref={menuButtonRef}
           type="button"
           className="-mr-2 flex size-11 items-center justify-center text-foreground md:hidden"
-          aria-label="Menu"
+          aria-label={open ? (lang === "fr" ? "Fermer la navigation" : "Close navigation") : (lang === "fr" ? "Ouvrir la navigation" : "Open navigation")}
           aria-expanded={open}
           aria-controls="mobile-navigation"
           onClick={() => setOpen((v) => !v)}
@@ -138,7 +148,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           id="mobile-navigation"
           role="dialog"
           aria-modal="true"
-          aria-label="Navigation"
+          aria-label={lang === "fr" ? "Navigation principale" : "Main navigation"}
           className="fixed inset-x-0 top-16 bottom-0 z-50 flex flex-col justify-between overflow-y-auto bg-background px-5 pb-10 pt-8 md:hidden"
         >
           <nav className="flex flex-col">

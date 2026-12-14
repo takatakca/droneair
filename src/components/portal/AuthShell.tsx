@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
+import { SkipLink } from "@/components/SkipLink";
 import { COMPANY } from "@/lib/company";
 
 export function AuthShell({
@@ -18,6 +19,7 @@ export function AuthShell({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <SkipLink />
       <header className="border-b border-border">
         <div className="mx-auto flex h-16 max-w-[92rem] items-center justify-between px-5 sm:px-8">
           <Link to="/" aria-label={COMPANY.name}>
@@ -26,7 +28,7 @@ export function AuthShell({
           <LanguageToggle />
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-5 py-16 sm:px-8">
+      <main id="main-content" tabIndex={-1} className="flex flex-1 items-center justify-center px-5 py-16 sm:px-8">
         <div className="w-full max-w-md">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{intro}</p>
