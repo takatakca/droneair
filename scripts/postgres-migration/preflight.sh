@@ -60,9 +60,9 @@ for label, variable in (
     query = parse_qs(parsed.query, keep_blank_values=True)
     if set(query) - {"sslmode"}:
         raise SystemExit(f"ERROR: {label} URL has unsupported query parameters; use sslmode only")
-    sslmode = query.get("sslmode", ["require"])[0]
-    if sslmode not in ("require", "verify-ca", "verify-full"):
-        raise SystemExit(f"ERROR: {label} sslmode must be require, verify-ca or verify-full")
+    sslmode = query.get("sslmode", ["verify-full"])[0]
+    if sslmode != "verify-full":
+        raise SystemExit(f"ERROR: {label} sslmode must be verify-full (CA and hostname verification)")
     for value, field in ((host, "host"), (database, "database"), (username, "username"), (password, "password")):
         reject_controls(value, f"{label} {field}")
     services.extend([
