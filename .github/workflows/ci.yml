@@ -48,6 +48,9 @@ jobs:
             exit 1
           fi
 
+      - name: Validate PostgreSQL preflight shell syntax
+        run: bash -n scripts/postgres-migration/preflight.sh
+
       # Build first so TanStack's file-route generator refreshes routeTree.gen.ts
       # before the standalone TypeScript pass sees new routes.
       - name: Production build
