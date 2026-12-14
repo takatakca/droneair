@@ -99,7 +99,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       )}
     >
       <div className="mx-auto flex h-16 max-w-[92rem] items-center justify-between gap-4 px-5 sm:px-8">
-        <LocalLink to="/" aria-label={COMPANY.name} onClick={() => setOpen(false)} className="min-w-0">
+        <LocalLink to="/" aria-label={`${COMPANY.name} ${COMPANY.tagline}`} onClick={() => setOpen(false)} className="min-w-0">
           <Logo size="sm" />
         </LocalLink>
 
