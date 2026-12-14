@@ -29,7 +29,7 @@ export function Logo({
     >
       <img
         src="/favicon.png"
-        alt={`${COMPANY.name} — ${COMPANY.tagline}`}
+        alt=""
         width={64}
         height={64}
         className={cn(s.img, "shrink-0 object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]")}
