@@ -113,3 +113,39 @@ Sources web récupérées : https://drone-air.ca/privacy ; https://drone-air.ca/
 8. Exécuter seulement après ces accès les tests DB/RLS, mission, stockage privé et SMTP autorisés. Toute migration, fusion ou déploiement nécessite son autorisation propre.
 
 **Verdict de cette passe : audit non exhaustif; production NON certifiée (NO-GO LIVE).** Aucun merge, déploiement, migration, courriel, achat, reset, changement de secret, DNS ou configuration de production effectué.
+
+## 9. 2026-12-14 08:23 EST — reprise successor et vérifications additionnelles
+
+### Production et infrastructure — résultat de cette passe
+- Tentative de lecture des 10 URL du sitemap via le lecteur web : 3 pages récupérées (/en, /privacy, /terms), toutes signalées comme crawl de 3 jours; les 7 autres URL sont inaccessibles via cet outil. Aucune erreur d'outil n'est convertie en HTTP 404 ou en panne globale.
+- Les routes /api/health, /api/ready, /sitemap.xml, /robots.txt, /login, /client, /admin, /signup, /forgot-password et /reset-password n'ont pas fourni de réponse lisible par le lecteur web pendant cette passe. Le lecteur ne fournit pas de code HTTP pour ces échecs.
+- coolify.takatak.ca/login est inaccessible via le lecteur web. La liste des onglets du navigateur connecté ne présente pas de session Coolify ni de page Drone Air. Aucun login/logout n'a été tenté.
+- Le dernier checkpoint horodaté antérieur (08:15 EST) consignait /api/health 200 avec revision 7021667318187beaae88e20296abe159a97104e6 et /api/ready 503. Ce résultat reste historique, non re-sondé par une réponse HTTP fraîche dans cette passe.
+- L'inventaire Supabase connecté est vide; le projet DRONE AIR ngdcmpywualyphgrutir reste non accessible (permission denied). Aucun schéma, migration, journal DB ou donnée de production n'a été lu.
+
+### Code — contrôles statiques supplémentaires
+- Les 10 routes publiques du sitemap existent dans l'arbre TanStack et les versions FR/EN utilisent les fonctions SEO/canonical/hreflang. __root.tsx définit le viewport mobile.
+- /_authenticated vérifie la session utilisateur côté client et redirige vers /login si elle est absente. Les fonctions serveur utilisent requireSupabaseAuth, qui valide les claims du Bearer token; les opérations administrateur appellent assertAdmin; les parcours client contrôlent l'appartenance au client. Les téléchargements sont limités aux fichiers publiés/vérifiés/non archivés et utilisent des URL signées de courte durée. Ces constats sont du code, pas une acceptation auth/RLS en production.
+- Le handler public de mission valide les entrées, limite les pièces jointes, les téléverse en stockage privé et persiste la demande avant les traitements IA/email. PR #12 ajoute le contrôle du résultat d'écriture du journal et de la mise à jour de la demande, mais ne fournit toujours pas d'outbox durable/worker ni de test réel PostgreSQL/RLS.
+- Le formulaire mission utilise des libellés, aria-invalid, aria-describedby, des états role=status/role=alert; les layouts utilisent des breakpoints mobiles. Aucune inspection visuelle réelle, navigation clavier complète ou console navigateur n'a été accessible. Aucun journal serveur/Coolify n'est accessible.
+
+### Corrections sûres effectuées dans les branches de PR existantes
+- **PR #11** (taktak/smtp-postgres-prep-2026-12-08) : README corrigé pour retirer les variables Gmail OAuth obsolètes et lister les secrets SMTP TLS 465. Le préflight PostgreSQL n'expose plus les URLs/passwords dans les arguments psql : fichiers libpq temporaires PGSERVICEFILE/PGPASSFILE mode 0600, TLS requis, suppression à la sortie. CI a ajouté les validations de syntaxe Bash et du bloc Python embarqué. Run 49299514659 : validate + conteneur CI SUCCESS (2/2). Le préflight n'a pas été exécuté faute d'accès source/cible.
+- **PR #12** (taktak/mission-persistence-contract-2026-12-11) : le formulaire ne promet plus un courriel de confirmation sans vérifier acknowledgmentSent; les textes FR/EN de succès et de confidentialité décrivent désormais les notifications comme conditionnelles à la disponibilité du service. Run 49299130244 : validate + conteneur CI SUCCESS (2/2). Aucun formulaire réel n'a été soumis.
+- Les deux PR demeurent non fusionnées; PR #12 demeure DRAFT. Les commits de worklog qui suivent ces validations ont chacun déclenché une exécution CI additionnelle encore en cours au moment de cette note : PR #11 run 49299873873, PR #12 run 49299881451. Aucun changement sur main.
+
+### État final de cette passe
+- main reste 7021667318187beaae88e20296abe159a97104e6; CI main 47735337985 SUCCESS (2/2).
+- Le workflow gated Coolify le plus récent observé, 49299110108, est SKIPPED. Aucun déploiement n'a été déclenché ni vérifié.
+- Les contrôles publics, la base, les journaux, l'authentification réelle, l'isolation A/B, les fichiers privés, la livraison SMTP et le rollback ne sont pas certifiés.
+- **Verdict : NO-GO LIVE maintenu.** Cette passe améliore deux branches de PR et la documentation; elle ne termine pas la mise en production.
+
+### Prochaines dépendances exactes
+1. Accès en lecture seule au projet Supabase exact ou export schema-only, et journaux expurgés des erreurs /api/ready.
+2. Accès Coolify autorisé en lecture seule et preuves MATT-02 (filtre branche, portée auto-deploy, webhooks, previews), cible DRONE AIR et rollback.
+3. Décision documentée sur la cible PostgreSQL/Auth/Storage, source et destination, sauvegardes/restauration et runner PostgreSQL 17 isolé non-root.
+4. Après ces gates : revue PG-01..12, RLS Client A/B, persistance de mission, stockage privé, livraison SMTP contrôlée et tests de bout en bout autorisés.
+5. Refaire les dix routes et les parcours auth/mission/portail avec un canal réseau et une session de test autorisés; collecter les journaux/console accessibles. Toute fusion, migration et déploiement reste soumise à ses contrôles de sécurité et à l'approbation requise.
+
+Aucun email, envoi externe, achat, reset, déconnexion, secret, DNS, compte, base, donnée de production, migration, redémarrage, merge ou déploiement n'a été effectué.
+
