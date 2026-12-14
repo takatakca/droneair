@@ -132,11 +132,11 @@ Sources web récupérées : https://drone-air.ca/privacy ; https://drone-air.ca/
 ### Corrections sûres effectuées dans les branches de PR existantes
 - **PR #11** (taktak/smtp-postgres-prep-2026-12-08) : README corrigé pour retirer les variables Gmail OAuth obsolètes et lister les secrets SMTP TLS 465. Le préflight PostgreSQL n'expose plus les URLs/passwords dans les arguments psql : fichiers libpq temporaires PGSERVICEFILE/PGPASSFILE mode 0600, TLS requis, suppression à la sortie. CI a ajouté les validations de syntaxe Bash et du bloc Python embarqué. Run 49299514659 : validate + conteneur CI SUCCESS (2/2). Le préflight n'a pas été exécuté faute d'accès source/cible.
 - **PR #12** (taktak/mission-persistence-contract-2026-12-11) : le formulaire ne promet plus un courriel de confirmation sans vérifier acknowledgmentSent; les textes FR/EN de succès et de confidentialité décrivent désormais les notifications comme conditionnelles à la disponibilité du service. Run 49299130244 : validate + conteneur CI SUCCESS (2/2). Aucun formulaire réel n'a été soumis.
-- Les deux PR demeurent non fusionnées; PR #12 demeure DRAFT. Les commits de worklog qui suivent ces validations ont chacun déclenché une exécution CI additionnelle encore en cours au moment de cette note : PR #11 run 49299873873, PR #12 run 49299881451. Aucun changement sur main.
+- Les deux PR demeurent non fusionnées; PR #12 demeure DRAFT. Les commits de worklog qui suivent ces validations ont aussi terminé avec succès : PR #11 run 49299873873 SUCCESS (2/2), PR #12 run 49299881451 SUCCESS (2/2), PR #14 rapport/worklog run 49300308460 SUCCESS (2/2). Aucun changement sur main.
 
 ### État final de cette passe
 - main reste 7021667318187beaae88e20296abe159a97104e6; CI main 47735337985 SUCCESS (2/2).
-- Le workflow gated Coolify le plus récent observé, 49299110108, est SKIPPED. Aucun déploiement n'a été déclenché ni vérifié.
+- Le workflow gated Coolify le plus récent observé, 49300517753, est SKIPPED (run 49299110108 également SKIPPED). Aucun déploiement n'a été déclenché ni vérifié.
 - Les contrôles publics, la base, les journaux, l'authentification réelle, l'isolation A/B, les fichiers privés, la livraison SMTP et le rollback ne sont pas certifiés.
 - **Verdict : NO-GO LIVE maintenu.** Cette passe améliore deux branches de PR et la documentation; elle ne termine pas la mise en production.
 
@@ -147,5 +147,5 @@ Sources web récupérées : https://drone-air.ca/privacy ; https://drone-air.ca/
 4. Après ces gates : revue PG-01..12, RLS Client A/B, persistance de mission, stockage privé, livraison SMTP contrôlée et tests de bout en bout autorisés.
 5. Refaire les dix routes et les parcours auth/mission/portail avec un canal réseau et une session de test autorisés; collecter les journaux/console accessibles. Toute fusion, migration et déploiement reste soumise à ses contrôles de sécurité et à l'approbation requise.
 
-Aucun email, envoi externe, achat, reset, déconnexion, secret, DNS, compte, base, donnée de production, migration, redémarrage, merge ou déploiement n'a été effectué.
+Aucun courriel, aucune soumission de formulaire externe, achat, reset, déconnexion, secret, DNS, compte, base, donnée de production, migration, redémarrage, merge ou déploiement n'a été effectué.
 
