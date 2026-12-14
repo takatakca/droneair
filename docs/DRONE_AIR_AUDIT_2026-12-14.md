@@ -149,3 +149,33 @@ Sources web récupérées : https://drone-air.ca/privacy ; https://drone-air.ca/
 
 Aucun courriel, aucune soumission de formulaire externe, achat, reset, déconnexion, secret, DNS, compte, base, donnée de production, migration, redémarrage, merge ou déploiement n'a été effectué.
 
+
+
+## 10. Successor verification — 2026-12-14, 08:55–09:02 EST
+
+This addendum supersedes earlier PR-state and README observations above where they differ. It is a fresh successor pass, not a release acceptance.
+
+### Current GitHub and CI
+- `main` remains `7021667318187beaae88e20296abe159a97104e6`; no change to the production branch.
+- PR #11 remains OPEN / unmerged, HEAD `6ac5071b89fe2a239572dfcdcb6a101cb4f9999d`; CI run `49302296671` completed SUCCESS (validate + Coolify container build, 2/2).
+- PR #12 remains OPEN / DRAFT / unmerged, HEAD `f38cb3c2cd8f2f901d8cfba7fbf11558d2499d12`; CI run `49299881451` completed SUCCESS (2/2).
+- PR #14 remains OPEN / DRAFT / unmerged, HEAD `69a12f93f198a378a770f9b9b687f9fab25b9436`; CI run `49302376655` completed SUCCESS (2/2) before this addendum.
+- Latest gated Coolify deployment run `49302544604` is SKIPPED; `49302465539` is also SKIPPED. These runs do not prove a deployment.
+- Release issue #2, previously CLOSED with `not_planned`, has now been reopened. The current evidence and release gates were recorded in issue comment `7701479441`: https://github.com/takatakca/droneair/issues/2#issuecomment-7701479441.
+
+### Corrections and direct checks
+- The earlier statement in §4 that PR #11's README still contained Gmail OAuth variables is stale. The current PR #11 branch README and `.env.example` were fetched directly: README documents SMTP-only implicit TLS on port 465 and no Gmail/Resend HTTP transport; `.env.example` contains SMTP runtime variable names and retains Supabase variables only as legacy pending the approved Auth/PostgreSQL/Storage cutover.
+- PR #11's current `src/lib/email/send.server.ts` was inspected: it exposes `EmailProvider = "smtp"`, uses TLS with certificate verification and minimum TLS 1.2, and does not implement an HTTP provider fallback. The PostgreSQL preflight remains prepare-only; it has not connected to a real source or target.
+- The PR #12 mission-request handler and CI were inspected; its green CI is not evidence of a real mission write, durable outbox, PostgreSQL, RLS or email delivery.
+- The public homepage https://drone-air.ca/ was retrieved successfully in this pass.
+- Direct reads of `/api/health` and `/api/ready` did not return an HTTP response through the web reader. A local `curl` attempt failed DNS resolution in this execution environment (exit 6). This is a tool/environment limitation, not a production HTTP status. The earlier Drive checkpoint's `/api/health` 200 and `/api/ready` 503 remain historical evidence only until a fresh direct response is obtained.
+- The Coolify control plane is reported unavailable with 503 under the current owner constraint; no conclusion about the app's own health endpoint is inferred from that separate outage.
+
+### Remaining exact gates
+1. Read-only access to the actual DRONE AIR Supabase project `ngdcmpywualyphgrutir`, or a schema-only export plus redacted readiness/server logs. The connected account does not list this project; the recorded direct lookup was permission-denied.
+2. Read-only Coolify access and evidence for the DRONE AIR resource, branch filters, auto-deploy scope, webhooks, previews and rollback.
+3. Owner-approved PostgreSQL/Auth/private-Storage target architecture, source/target reconciliation, backup/restore plan and an isolated non-root PostgreSQL 17 runner.
+4. Owner-controlled historical-secret rotation and SMTP mailbox/runtime-secret configuration. No secret values were read or changed; no email was sent.
+5. After those gates only: execute PG-01..12, Client A/B RLS isolation, mission persistence, private-object authorization/expiry, SMTP acceptance, backup restore and rollback tests.
+
+No merge, deployment, migration, database/configuration/DNS/secret change, email, form submission, purchase, reset or logout was performed. **Verdict remains NO-GO LIVE.**
