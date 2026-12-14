@@ -24,7 +24,7 @@ const MAX_ATTEMPTS = 2;
 export type EmailProvider = "resend" | "gmail";
 
 export interface SendResult {
-  status: "sent" | "failed";
+  status: "sent" | "failed" | "unknown";
   provider?: EmailProvider;
   providerMessageId?: string;
   errorCode?: string;
