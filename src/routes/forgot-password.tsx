@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthShell, fieldClass, labelClass } from "@/components/portal/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { absUrl } from "@/lib/company";
+import { authErrorMessage } from "@/lib/auth-ux";
 import { useLang } from "@/lib/i18n";
 
 const title = "Réinitialiser le mot de passe — DRONE AIR";
@@ -24,19 +25,25 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const p = t.portal.auth;
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
-    await supabase.auth.resetPasswordForEmail(email.trim(), {
+    setError(null);
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: window.location.origin + "/reset-password",
     });
     setBusy(false);
+    if (authError) {
+      setError(authErrorMessage(authError, lang, "resetRequest"));
+      return;
+    }
     setSent(true);
   }
 
@@ -51,9 +58,9 @@ function ForgotPasswordPage() {
       }
     >
       {sent ? (
-        <p className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.resetSent}</p>
+        <p role="status" aria-live="polite" className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.resetSent}</p>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} aria-busy={busy} className="space-y-5">
           <div>
             <label className={labelClass} htmlFor="email">
               {p.email}
@@ -68,7 +75,8 @@ function ForgotPasswordPage() {
               className={fieldClass}
             />
           </div>
-          <button type="submit" disabled={busy} className="btn-solid w-full justify-center">
+          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+          <button type="submit" disabled={busy} aria-busy={busy} className="btn-solid w-full justify-center">
             {busy ? p.working : p.resetSend}
           </button>
         </form>
