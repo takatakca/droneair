@@ -22,7 +22,7 @@ GROUPE TAKATAK may provide shared services only through explicit, approved API c
 - TanStack Query
 - Nitro server build
 
-GitHub is the development source of truth. The application now uses the official TanStack Start/Nitro Vite stack, direct Google Gemini mission triage, and Google Workspace/Gmail API delivery code. Runtime configuration lives in the deployment environment, never in the repository.
+GitHub is the development source of truth. The application now uses the official TanStack Start/Nitro Vite stack, direct Google Gemini mission triage, and SMTP-only transactional email delivery code. Runtime configuration lives in the deployment environment, never in the repository.
 
 ## Public routes
 
@@ -101,14 +101,17 @@ Mission AI variables:
 - `GEMINI_API_KEY`
 - `MISSION_AI_MODEL` (optional; defaults to `gemini-2.5-flash`)
 
-Google Workspace / Gmail variables:
+SMTP implicit TLS variables (runtime-only secrets; port 465):
 
-- `GOOGLE_GMAIL_CLIENT_ID`
-- `GOOGLE_GMAIL_CLIENT_SECRET`
-- `GOOGLE_GMAIL_REFRESH_TOKEN`
-- `GMAIL_SENDER_EMAIL` (normally `info@drone-air.ca`)
+- `SMTP_HOST`
+- `SMTP_PORT=465`
+- `SMTP_USER`
+- `SMTP_PASSWORD`
+- `SMTP_FROM` (normally `info@drone-air.ca`)
 
 Because a populated `.env` was historically committed to this public repository, every secret that ever appeared in that file must be rotated before production. Removing the file from the latest commit does not remove it from Git history.
+
+Transactional email uses SMTP implicit TLS on port 465 only. Resend and Gmail API transports are not supported. See `docs/SMTP.md`.
 
 ## Development
 

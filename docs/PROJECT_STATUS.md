@@ -114,3 +114,10 @@ A non-production Coolify application (`droneair-preview`, vps2) auto-builds `mai
 
 ## 2026-10-27 — Domain on Coolify
 `drone-air.ca` is served by Coolify (`droneair`, vps2) from `main` with placeholder Supabase values. Public pages work; data features wait for the real values and the P0 gates.
+
+
+## 2026-12-09 — Current public LIVE verification
+
+See `docs/LIVE-CHECK-2026-12-09.md` for timestamped read-only evidence. Google Public DNS returns A `209.145.49.63` for `drone-air.ca` and CNAME `www.drone-air.ca` → apex. Public apex, www, English route, sitemap and robots all return HTTP 200 over HTTPS. `/api/health` returns HTTP 200 and revision `7021667318187beaae88e20296abe159a97104e6`, matching main after PR #10. `/api/ready` returns HTTP 503 (`unavailable`): database readiness is not achieved. Therefore public site/process are reachable, but data-dependent workflows and production certification are incomplete. SSL Labs certificate expiry/chain assessment did not complete; successful HTTPS requests confirm a TLS handshake only.
+
+PR #11 remains open and unmerged. CI #124 run 47995736169 completed SUCCESS on PR head `cfbc24e6db7035f85ceeeda3ada04b8c7a794d66`; this is CI, not deployment. SMTP runtime sender, self-hosted PostgreSQL/Auth/private-storage migration, Coolify credentials, historical key rotation and DB readiness remain blocked by owner inputs.
