@@ -1,4 +1,3 @@
-import mark from "@/assets/drone-air-mark.png";
 import { COMPANY } from "@/lib/company";
 import { cn } from "@/lib/utils";
 
@@ -29,10 +28,10 @@ export function Logo({
       )}
     >
       <img
-        src={mark}
-        alt={`${COMPANY.name} — ${COMPANY.tagline}`}
-        width={1024}
-        height={1024}
+        src="/favicon.png"
+        alt=""
+        width={64}
+        height={64}
         className={cn(s.img, "shrink-0 object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.6)]")}
       />
       <span className={cn("flex flex-col", stacked ? "items-center" : "items-start")}>

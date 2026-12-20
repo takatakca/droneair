@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthShell, fieldClass, labelClass } from "@/components/portal/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { absUrl } from "@/lib/company";
+import { authErrorMessage } from "@/lib/auth-ux";
 import { useLang } from "@/lib/i18n";
 
 const title = "Nouveau mot de passe — DRONE AIR";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPasswordPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const p = t.portal.auth;
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +43,7 @@ function ResetPasswordPage() {
     const { error: authError } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (authError) {
-      setError(authError.message);
+      setError(authErrorMessage(authError, lang, "passwordUpdate"));
       return;
     }
     setDone(true);
@@ -59,9 +60,9 @@ function ResetPasswordPage() {
       }
     >
       {done ? (
-        <p className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.passwordUpdated}</p>
+        <p role="status" aria-live="polite" className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.passwordUpdated}</p>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} aria-busy={busy} className="space-y-5">
           <div>
             <label className={labelClass} htmlFor="password">
               {p.newPassword}
@@ -83,7 +84,7 @@ function ResetPasswordPage() {
               {error}
             </p>
           ) : null}
-          <button type="submit" disabled={busy} className="btn-solid w-full justify-center">
+          <button type="submit" disabled={busy} aria-busy={busy} className="btn-solid w-full justify-center">
             {busy ? p.working : p.updatePassword}
           </button>
         </form>

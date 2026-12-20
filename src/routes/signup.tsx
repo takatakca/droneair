@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AuthShell, fieldClass, labelClass } from "@/components/portal/AuthShell";
 import { supabase } from "@/integrations/supabase/client";
 import { absUrl } from "@/lib/company";
+import { authErrorMessage } from "@/lib/auth-ux";
 import { useLang } from "@/lib/i18n";
 
 const title = "Créer un accès client — DRONE AIR";
@@ -54,7 +55,7 @@ function SignupPage() {
     });
     setBusy(false);
     if (authError) {
-      setError(authError.message);
+      setError(authErrorMessage(authError, lang, "signUp"));
       return;
     }
     setDone(true);
@@ -74,9 +75,9 @@ function SignupPage() {
       }
     >
       {done ? (
-        <p className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.confirmEmail}</p>
+        <p role="status" aria-live="polite" className="hairline pt-6 text-sm leading-relaxed text-foreground">{p.confirmEmail}</p>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <form onSubmit={onSubmit} aria-busy={busy} className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label className={labelClass} htmlFor="firstName">
@@ -84,6 +85,7 @@ function SignupPage() {
               </label>
               <input
                 id="firstName"
+                autoComplete="given-name"
                 required
                 value={form.firstName}
                 onChange={(e) => setForm({ ...form, firstName: e.target.value })}
@@ -96,6 +98,7 @@ function SignupPage() {
               </label>
               <input
                 id="lastName"
+                autoComplete="family-name"
                 required
                 value={form.lastName}
                 onChange={(e) => setForm({ ...form, lastName: e.target.value })}
@@ -138,7 +141,7 @@ function SignupPage() {
               {error}
             </p>
           ) : null}
-          <button type="submit" disabled={busy} className="btn-solid w-full justify-center">
+          <button type="submit" disabled={busy} aria-busy={busy} className="btn-solid w-full justify-center">
             {busy ? p.working : p.signUp}
           </button>
         </form>
