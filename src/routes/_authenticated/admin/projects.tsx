@@ -117,7 +117,7 @@ function AdminProjects() {
 
       <div className="mt-10 grid gap-10 xl:grid-cols-[minmax(20rem,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} aria-label={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
           <div className="mt-5 border-y border-border">
             {filtered.map((project) => (
               <button type="button" key={project.id} onClick={() => setSelectedId(project.id)} className="w-full border-b border-border py-5 text-left last:border-b-0 hover:text-primary">

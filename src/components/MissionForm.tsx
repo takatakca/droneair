@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { COMPANY } from "@/lib/company";
 import { useLang } from "@/lib/i18n";
@@ -32,6 +32,13 @@ export function MissionForm() {
   const [acknowledgmentStatus, setAcknowledgmentStatus] = useState<EmailDeliveryStatus>("failed");
   const [errors, setErrors] = useState<Errors>({});
   const startedAt = useRef<number>(Date.now());
+  const formRef = useRef<HTMLFormElement>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status === "sent") requestAnimationFrame(() => successRef.current?.focus());
+  }, [status]);
 
   function validate(data: FormData): Errors {
     const e: Errors = {};
@@ -59,16 +66,22 @@ export function MissionForm() {
     const data = new FormData(form);
     const found = validate(data);
     setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    if (Object.keys(found).length > 0) {
+      requestAnimationFrame(() => errorSummaryRef.current?.focus());
+      return;
+    }
 
     data.set("elapsedMs", String(Date.now() - startedAt.current));
     data.set("sourcePage", window.location.pathname);
 
     setStatus("sending");
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 30_000);
     try {
       const response = await fetch("/api/public/mission-request", {
         method: "POST",
         body: data,
+        signal: controller.signal,
       });
       const payload = (await response.json().catch(() => null)) as
         | { ok?: boolean; error?: string; acknowledgmentStatus?: EmailDeliveryStatus; acknowledgmentSent?: boolean }
@@ -92,15 +105,17 @@ export function MissionForm() {
                 : f.errorBody,
       );
       setStatus("error");
-    } catch {
-      setErrorMessage(f.errorBody);
+    } catch (error) {
+      setErrorMessage(error instanceof DOMException && error.name === "AbortError" ? f.timeoutBody : f.errorBody);
       setStatus("error");
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 
   if (status === "sent") {
     return (
-      <div aria-live="polite" role="status">
+      <div ref={successRef} tabIndex={-1} aria-live="polite" role="status">
         <p className="label-tech text-primary">{f.confirmLabel}</p>
         <h2 className="mt-4 font-display text-2xl font-semibold text-foreground">
           {f.confirmTitle}
@@ -159,10 +174,46 @@ export function MissionForm() {
       </span>
     ) : null;
 
-  const described = (key: FieldKey) => (errors[key] ? `${key}-error` : undefined);
+  const described = (key: FieldKey, hintId?: string) =>
+    [hintId, errors[key] ? `${key}-error` : undefined].filter(Boolean).join(" ") || undefined;
+  const fieldLabels: Record<FieldKey, string> = {
+    name: f.name,
+    email: f.email,
+    phone: f.phone,
+    location: f.location,
+    service: f.service,
+    message: f.message,
+    consent: f.consent,
+    attachment: f.file,
+  };
 
   return (
-    <form className="space-y-8" onSubmit={onSubmit} noValidate>
+    <form ref={formRef} className="space-y-8" onSubmit={onSubmit} noValidate>
+      {Object.keys(errors).length > 0 ? (
+        <div
+          ref={errorSummaryRef}
+          tabIndex={-1}
+          role="alert"
+          className="border-l-2 border-destructive pl-4"
+        >
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-destructive">
+            {f.errorSummary}
+          </p>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            {(Object.entries(errors) as [FieldKey, string][]).map(([key, message]) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  className="text-left underline decoration-border underline-offset-4 hover:text-foreground"
+                  onClick={() => formRef.current?.querySelector<HTMLElement>(`[name="${key}"]`)?.focus()}
+                >
+                  {fieldLabels[key]}: {message}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {/* Honeypot: hidden from humans, commonly filled by bots. */}
       <div aria-hidden className="absolute left-[-9999px] size-0 overflow-hidden">
         <label>
@@ -175,6 +226,7 @@ export function MissionForm() {
           <span className="label-tech mb-1 block">{f.name}</span>
           <input
             name="name"
+            required
             autoComplete="name"
             aria-invalid={!!errors.name}
             aria-describedby={described("name")}
@@ -190,6 +242,7 @@ export function MissionForm() {
           <span className="label-tech mb-1 block">{f.email}</span>
           <input
             name="email"
+            required
             type="email"
             autoComplete="email"
             aria-invalid={!!errors.email}
@@ -202,6 +255,7 @@ export function MissionForm() {
           <span className="label-tech mb-1 block">{f.phone}</span>
           <input
             name="phone"
+            required
             type="tel"
             autoComplete="tel"
             aria-invalid={!!errors.phone}
@@ -221,6 +275,7 @@ export function MissionForm() {
           <span className="label-tech mb-1 block">{f.location}</span>
           <input
             name="location"
+            required
             aria-invalid={!!errors.location}
             aria-describedby={described("location")}
             className={field}
@@ -231,6 +286,7 @@ export function MissionForm() {
           <span className="label-tech mb-1 block">{f.service}</span>
           <select
             name="service"
+            required
             defaultValue=""
             aria-invalid={!!errors.service}
             aria-describedby={described("service")}
@@ -262,10 +318,10 @@ export function MissionForm() {
             type="file"
             accept={ATTACHMENT_ACCEPT}
             aria-invalid={!!errors.attachment}
-            aria-describedby={described("attachment")}
+            aria-describedby={described("attachment", "attachment-hint")}
             className="w-full border-b border-input py-2.5 text-xs text-muted-foreground file:mr-4 file:border-0 file:bg-transparent file:font-mono file:text-[0.65rem] file:uppercase file:tracking-[0.18em] file:text-primary"
           />
-          <span className="mt-2 block font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">
+          <span id="attachment-hint" className="mt-2 block font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">
             {f.fileHint}
           </span>
           {err("attachment")}
@@ -276,6 +332,7 @@ export function MissionForm() {
         <span className="label-tech mb-1 block">{f.message}</span>
         <textarea
           name="message"
+          required
           rows={5}
           aria-invalid={!!errors.message}
           aria-describedby={described("message")}
@@ -288,6 +345,7 @@ export function MissionForm() {
         <input
           name="consent"
           type="checkbox"
+          required
           className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
           aria-invalid={!!errors.consent}
           aria-describedby={described("consent")}

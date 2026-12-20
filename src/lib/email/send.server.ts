@@ -101,6 +101,8 @@ async function sendSmtp(input: MissionEmail, dependencies: SmtpTransportDependen
   let dataSubmitted = false;
   let dataAccepted = false;
   try {
+    const id = createHash("sha256").update(input.idempotencyKey).digest("hex");
+    const message = mime(input, from, id);
     const connect = dependencies.connect ?? tlsConnect;
     const createLines = dependencies.createLines ?? readSmtpLines;
     socket = connect({ host, port, servername: host, rejectUnauthorized: true, minVersion: "TLSv1.2" });
@@ -119,18 +121,16 @@ async function sendSmtp(input: MissionEmail, dependencies: SmtpTransportDependen
     await cmd("RCPT TO:<" + input.to + ">", 250);
     await cmd("DATA", 354);
 
-    const id = createHash("sha256").update(input.idempotencyKey).digest("hex");
-    // From this point onward, a transport failure is ambiguous unless the server
-    // returns an explicit rejection. Never retry an ambiguous DATA submission.
+    // Only a final 4xx or 5xx reply confirms rejection after DATA submission.
     dataSubmitted = true;
-    socket.write(mime(input, from, id) + "\r\n.\r\n");
+    socket.write(message + "\r\n.\r\n");
     const accepted = await reply(it, 250);
     dataAccepted = true;
     try { await cmd("QUIT", 221); } catch { /* the server already accepted DATA */ }
     return { status: "sent", provider: "smtp", providerMessageId: accepted.at(-1)?.slice(4, 200) || id };
   } catch (error) {
     const message = error instanceof Error ? error.message : "smtp_transport_error";
-    if (dataSubmitted && !dataAccepted && !/^smtp_rejected_\d{3}$/.test(message)) {
+    if (dataSubmitted && !dataAccepted && !/^smtp_rejected_[45]\d{2}$/.test(message)) {
       return {
         status: "unknown",
         provider: "smtp",

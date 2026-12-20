@@ -153,6 +153,8 @@ export const copy = {
         fileHint: "PDF, JPG, PNG ou WEBP — 10 Mo maximum.",
         errorTitle: "La demande n’a pas pu être transmise",
         errorBody: "Veuillez réessayer, ou nous joindre directement par téléphone ou courriel.",
+        errorSummary: "Corrigez les champs suivants",
+        timeoutBody: "La transmission a dépassé 30 secondes. Votre demande n’a pas été confirmée; veuillez réessayer une seule fois.",
         rateLimited:
           "Trop de demandes ont été envoyées depuis cet appareil. Réessayez dans quelques minutes ou joignez-nous par téléphone.",
         attachmentFailed:
@@ -442,6 +444,8 @@ export const copy = {
         fileHint: "PDF, JPG, PNG or WEBP — 10 MB maximum.",
         errorTitle: "The request could not be sent",
         errorBody: "Please try again, or reach us directly by telephone or email.",
+        errorSummary: "Correct the following fields",
+        timeoutBody: "The request took longer than 30 seconds. Receipt was not confirmed; please retry once.",
         rateLimited:
           "Too many requests have been sent from this device. Try again in a few minutes, or call us.",
         attachmentFailed:
