@@ -19,6 +19,7 @@ type FieldKey =
   | "consent"
   | "attachment";
 type Errors = Partial<Record<FieldKey, string>>;
+type EmailDeliveryStatus = "sent" | "failed" | "unknown";
 
 const field =
   "w-full border-0 border-b border-input bg-transparent px-0 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus-visible:border-primary";
@@ -28,6 +29,7 @@ export function MissionForm() {
   const f = t.contact.form;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string>(f.errorBody);
+  const [acknowledgmentStatus, setAcknowledgmentStatus] = useState<EmailDeliveryStatus>("failed");
   const [errors, setErrors] = useState<Errors>({});
   const startedAt = useRef<number>(Date.now());
   const formRef = useRef<HTMLFormElement>(null);
@@ -82,10 +84,11 @@ export function MissionForm() {
         signal: controller.signal,
       });
       const payload = (await response.json().catch(() => null)) as
-        | { ok?: boolean; error?: string }
+        | { ok?: boolean; error?: string; acknowledgmentStatus?: EmailDeliveryStatus; acknowledgmentSent?: boolean }
         | null;
 
       if (response.ok && payload?.ok) {
+        setAcknowledgmentStatus(payload.acknowledgmentStatus ?? (payload.acknowledgmentSent === true ? "sent" : "failed"));
         setStatus("sent");
         return;
       }
@@ -120,6 +123,13 @@ export function MissionForm() {
         <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
           {f.confirmBody}
         </p>
+        <p className="mt-3 max-w-md text-xs leading-relaxed text-muted-foreground">
+          {acknowledgmentStatus === "sent"
+            ? f.confirmEmailSent
+            : acknowledgmentStatus === "unknown"
+              ? f.confirmEmailUnknown
+              : f.confirmEmailNotSent}
+        </p>
         <p className="mt-4 max-w-md text-xs leading-relaxed text-muted-foreground">{f.noBackend}</p>
         <div className="hairline mt-8 space-y-2 pt-6 font-mono text-sm">
           <a href={COMPANY.phoneHref} className="block text-foreground hover:text-primary">
@@ -143,6 +153,7 @@ export function MissionForm() {
           onClick={() => {
             setStatus("idle");
             setErrors({});
+            setAcknowledgmentStatus("failed");
             startedAt.current = Date.now();
           }}
           className="link-arrow mt-8"

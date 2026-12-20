@@ -1,3 +1,4 @@
+- 2026-12-20 | Codex | taktak/mission-persistence-contract-2026-12-11 → PR #12 | Conflit de pile résolu | Import de la base #11 `8e87754` et reprise de son transport SMTP à l’identique. Les fichiers propres au journal et au cloisonnement sont préservés. 12 tests SMTP locaux réussis. | Confirmer la CI sur la nouvelle tête et garder la PR en brouillon pour la recette.
 - 2026-12-20 | Codex | taktak/smtp-postgres-prep-2026-12-08 → PR #11 | Résolution du conflit avec main `a05ab814` | Réponses SMTP inattendues après DATA classées incertaines et validation MIME avant connexion. 12 tests SMTP locaux et 7 scénarios TLS en boucle locale réussis. | Vérifier la CI de la nouvelle tête. Validation fournisseur SMTP et migration restent soumises aux conditions de recette.
 - 2026-12-19 | Taktak Codex écran 12 | taktak/droneair-finalisation-2026-12-13-2012 → PR #13 | PR #13 (draft) | Conflit du journal résolu en conservant main et la relève du 13 décembre. Documentation uniquement. | Vérifier la CI sur la tête exacte et demander la validation de cette relève avant fusion.
 - 2026-12-13 | ChatGPT | taktak/droneair-finalisation-2026-12-13-2012 → draft PR | NO-GO LIVE; read-only continuation recorded | Re-read required GitHub/Drive notes; rechecked main, open PRs/CI, Coolify/Supabase access, route-fix archive availability and DronePatrol comparison; no production or code changes | Matt: provide scoped read-only access to the existing DRONE AIR Supabase project and originating Chrome/Coolify context; supply route-fix archive; verify four Coolify exclusions and redacted logs before any release approval
@@ -9,6 +10,7 @@
 # Work log
 
 - 2026-12-05 | Taktak | taktak/handoff-2026-12-05 → PR pending | PR #9 open | Reconciled current main, Drive handoff, CI, Supabase inventory, Coolify evidence and owner constraints; added dated handoff and SMTP-only release gate | Review PR #9 and run CI; production gates remain owner-dependent
+- 2026-12-20 | ChatGPT | taktak/mission-persistence-contract-2026-12-11 → PR #12 | draft | Reconciled the journal with the parent branch, retaining its #11 and #12 handoffs. | Verify CI and tenant isolation before review. No SMTP, migration or deployment approval.
 
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`

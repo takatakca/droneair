@@ -1,5 +1,6 @@
 /** Server-only helpers for the client area and the admin file cabinet. */
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireTenantMembership } from "@/lib/portal/tenant-policy";
 import { DELIVERABLES_BUCKET } from "@/lib/portal/constants";
 export { buildStoragePath } from "@/lib/portal/storage-path";
 
@@ -26,14 +27,12 @@ export async function memberClientIds(userId: string): Promise<string[]> {
 }
 
 export async function assertMembership(userId: string, clientId: string): Promise<void> {
-  const { data, error } = await supabaseAdmin
+  await requireTenantMembership(userId, clientId, (user, client) => supabaseAdmin
     .from("client_memberships")
     .select("id")
-    .eq("user_id", userId)
-    .eq("client_id", clientId)
-    .maybeSingle();
-  if (error) throw new Error("Membership lookup failed");
-  if (!data) throw new Error("Forbidden");
+    .eq("user_id", user)
+    .eq("client_id", client)
+    .maybeSingle());
 }
 
 /** Short-lived signed URL. Storage stays private; nothing is ever public. */
