@@ -278,7 +278,7 @@ function AdminFiles() {
 
       <div className="mt-12 grid gap-10 xl:grid-cols-[minmax(22rem,0.9fr)_minmax(0,1.1fr)]">
         <div>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={p.search} aria-label={p.search} className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary" />
           <div className="mt-5 border-y border-border">
             {filtered.map((file) => (
               <button type="button" key={file.id} onClick={() => { setSelectedId(file.id); setActionError(null); }} className="w-full border-b border-border py-5 text-left last:border-b-0 hover:text-primary">

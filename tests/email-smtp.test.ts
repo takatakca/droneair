@@ -189,12 +189,34 @@ test("SMTP AUTH and RCPT rejections fail before DATA without a message submissio
   }
 });
 
-test("an explicit DATA rejection is failed, not unknown", async () => {
-  const h = harness({ dataResponse: "550 5.7.1 message rejected" });
-  const result = await sendMissionEmail(missionEmail, h.dependencies);
+test("an explicit temporary or permanent DATA rejection fails delivery", async () => {
+  for (const code of [450, 550]) {
+    const h = harness({ dataResponse: `${code} message rejected` });
+    const result = await sendMissionEmail(missionEmail, h.dependencies);
+    assert.equal(result.status, "failed");
+    assert.equal(result.errorCode, `smtp_rejected_${code}`);
+    assert.equal(h.socket.messageWrites.length, 1);
+  }
+});
+
+test("unexpected positive or continuation replies after DATA leave delivery unknown", async () => {
+  for (const dataResponse of ["251 unexpected completion", "354 unexpected continuation"]) {
+    const h = harness({ dataResponse });
+    const result = await sendMissionEmail(missionEmail, h.dependencies);
+    assert.equal(result.status, "unknown");
+    assert.equal(result.errorCode, "smtp_delivery_unknown");
+    assert.equal(h.socket.messageWrites.length, 1);
+    assert.equal(h.socket.commands.filter((command) => command.startsWith("MAIL FROM:")).length, 1);
+  }
+});
+
+test("an invalid subject fails before starting any SMTP transaction", async () => {
+  const h = harness();
+  const result = await sendMissionEmail({ ...missionEmail, subject: "Invalid\nsubject" }, h.dependencies);
   assert.equal(result.status, "failed");
-  assert.equal(result.errorCode, "smtp_rejected_550");
-  assert.equal(h.socket.messageWrites.length, 1);
+  assert.equal(result.errorCode, "smtp_invalid_header");
+  assert.equal(h.connectionOptions.length, 0);
+  assert.equal(h.socket.messageWrites.length, 0);
 });
 
 test("lost final DATA acknowledgement is unknown and never retried", async () => {

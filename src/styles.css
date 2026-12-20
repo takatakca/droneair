@@ -401,3 +401,22 @@
     transform: none;
   }
 }
+
+
+/* DRONE AIR keyboard focus baseline. Keep this outside Tailwind layers so
+ * bespoke outline-none utilities cannot suppress a visible keyboard focus. */
+:where(a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 3px !important;
+}
+
+#main-content:focus {
+  outline: none !important;
+}
+
+
+/* Inline links must remain distinguishable without relying on color alone. */
+a.text-primary {
+  text-decoration-line: underline;
+  text-underline-offset: 0.25rem;
+}

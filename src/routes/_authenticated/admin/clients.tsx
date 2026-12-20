@@ -15,6 +15,17 @@ import {
   updateClientAccount,
 } from "@/lib/portal/admin-ops.functions";
 import { useLang } from "@/lib/i18n";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { portalCopy } from "@/lib/portal/copy";
 
 export const Route = createFileRoute("/_authenticated/admin/clients")({
@@ -114,6 +125,7 @@ function AdminClients() {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder={p.actions.newClient}
+            aria-label={p.actions.newClient}
             className="min-w-0 flex-1 border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary"
           />
           <button className="link-arrow" type="submit">{p.create}</button>
@@ -128,6 +140,7 @@ function AdminClients() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={p.search}
+            aria-label={p.search}
             className="w-full border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary"
           />
           <div className="mt-5 border-y border-border">
@@ -187,16 +200,39 @@ function AdminClients() {
                         <p className="truncate text-sm">{member.email ?? member.userId}</p>
                         <p className="mt-1 text-xs text-muted-foreground">{member.role}</p>
                       </div>
-                      <button
-                        type="button"
-                        className="text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-destructive"
-                        onClick={async () => {
-                          await removeMember({ data: { clientId: detail.data!.client.id, userId: member.userId } });
-                          await refresh();
-                        }}
-                      >
-                        {p.remove}
-                      </button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <button
+                            type="button"
+                            className="text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-destructive"
+                          >
+                            {p.remove}
+                          </button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              {lang === "fr" ? "Retirer cet accès ?" : "Remove this access?"}
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              {lang === "fr"
+                                ? "Ce compte perdra l’accès à ce dossier client. Cette action ne supprime pas le compte."
+                                : "This account will lose access to this client record. The account itself will not be deleted."}
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={async () => {
+                                await removeMember({ data: { clientId: detail.data!.client.id, userId: member.userId } });
+                                await refresh();
+                              }}
+                            >
+                              {p.remove}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   ))}
                   {detail.data.members.length === 0 ? <p className="py-4 text-sm text-muted-foreground">{p.empty}</p> : null}
@@ -209,6 +245,7 @@ function AdminClients() {
                     value={memberEmail}
                     onChange={(e) => { setMemberEmail(e.target.value); setLookup(null); }}
                     placeholder={p.email}
+                    aria-label={p.email}
                     className="min-w-[16rem] flex-1 border-b border-border bg-transparent px-1 py-3 outline-none focus:border-primary"
                   />
                   <button type="submit" className="link-arrow">{p.lookup}</button>
