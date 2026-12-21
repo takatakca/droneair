@@ -18,6 +18,9 @@ for (const route of routes) {
   test(`axe + no horizontal overflow: ${route}`, async ({ page }) => {
     await page.goto(route, { waitUntil: "domcontentloaded" });
     await expect(page.locator("body")).toContainText("DRONE AIR");
+    // The error boundary also says "DRONE AIR / ERROR": fail the gate instead of auditing it.
+    await expect(page.locator("body")).not.toContainText("temporairement indisponible");
+    await expect(page.locator("body")).not.toContainText("temporarily unavailable");
     // Audit the stable state rather than sampling reveal/fade opacity mid-transition.
     await page.waitForTimeout(900);
 
