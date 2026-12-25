@@ -9,6 +9,7 @@ import {
   MIN_FILL_MS,
   extensionFor,
   isAllowedAttachment,
+  isValidDesiredDate,
   matchesAttachmentSignature,
 } from "@/lib/mission-request";
 import { triageMissionRequest } from "@/lib/ai/mission-ai.server";
@@ -31,7 +32,7 @@ const schema = z.object({
   location: z.string().trim().min(1).max(LIMITS.location),
   service: z.string().trim().min(1).max(LIMITS.service),
   area: z.string().trim().max(LIMITS.area).optional().default(""),
-  date: z.string().trim().max(24).optional().default(""),
+  date: z.string().trim().max(24).refine(isValidDesiredDate).optional().default(""),
   message: z.string().trim().min(1).max(LIMITS.description),
   consent: z.literal("on"),
   sourcePage: z.string().trim().max(200).optional().default("/contact"),

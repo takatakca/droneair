@@ -46,6 +46,17 @@ export function matchesAttachmentSignature(type: string, data: Uint8Array): bool
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Optional desired date: empty, or a real calendar day as YYYY-MM-DD.
+ * The column is a Postgres `date`, so anything else fails at insert time.
+ */
+export function isValidDesiredDate(value: string): boolean {
+  if (value === "") return true;
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+}
+
 /** Minimum time a genuine human needs to fill the form (ms). */
 export const MIN_FILL_MS = 2500;
 
