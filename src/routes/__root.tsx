@@ -3,6 +3,7 @@ import {
   Outlet,
   createRootRouteWithContext,
   useRouter,
+  type ErrorComponentProps,
   useRouterState,
   HeadContent,
   Scripts,
@@ -13,7 +14,7 @@ import appCss from "../styles.css?url";
 import { LanguageProvider, langFromPath } from "../lib/i18n";
 import { NotFoundPage } from "../components/NotFoundPage";
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
