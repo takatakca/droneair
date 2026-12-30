@@ -18,6 +18,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rls_ci
+          POSTGRES_PASSWORD: rls_ci_local_only
+          POSTGRES_DB: rls_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rls_ci -d rls_test"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -93,6 +106,11 @@ jobs:
 
       - name: Authorization regression tests
         run: bun test tests
+
+      - name: Client isolation (row security) on a throwaway database
+        env:
+          RLS_TEST_DATABASE_URL: postgresql://rls_ci:rls_ci_local_only@127.0.0.1:5432/rls_test
+        run: bash scripts/test-rls.sh
 
       - name: Playwright + Axe keyboard/mobile gate
         shell: bash

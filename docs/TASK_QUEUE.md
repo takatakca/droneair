@@ -1,5 +1,12 @@
 # DRONE AIR — Executable task queue
 
+## 2026-12-29 23:23 EST — audit #19 : en-têtes de sécurité et test d'isolation client A/B
+
+- Base main `62416667`; branche `claude/audit19-headers-rls-20261229`. Ni fusionné ni déployé.
+- Fait : 6 en-têtes sur toutes les réponses; `scripts/test-rls.sh` applique les migrations à une base jetable et vérifie l'isolation (ajouté à la CI).
+- Restant : gates externes de l'issue #2 (Supabase réel, auto-deploy Coolify, DNS/TLS, SHA live); HSTS à allonger après preuve TLS apex et www.
+- signé : Claude @ cloud · 2026-12-29 23:23
+
 ## 2026-12-05 — Reconciliation against current main and owner rules
 
 - Current `main`: `ef39a229445f45f1d9fa7b57ef43a84a0f5aad61` (14 November 2026). Latest observed `Drone Air CI` on main: run `43633443650`, SUCCESS. The associated gated Coolify workflow runs `43633488949` and `43633549233` were SKIPPED; no deployment is proven by those runs.

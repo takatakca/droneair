@@ -1,5 +1,12 @@
 # DRONE AIR — Agent handoff
 
+## 2026-12-29 23:23 EST — audit #19 : en-têtes de sécurité et test d'isolation client A/B
+
+- Base main `62416667`; branche `claude/audit19-headers-rls-20261229`. Ni fusionné ni déployé.
+- Fait : 6 en-têtes sur toutes les réponses; `scripts/test-rls.sh` applique les migrations à une base jetable et vérifie l'isolation (ajouté à la CI).
+- Restant : gates externes de l'issue #2 (Supabase réel, auto-deploy Coolify, DNS/TLS, SHA live); HSTS à allonger après preuve TLS apex et www.
+- signé : Claude @ cloud · 2026-12-29 23:23
+
 Updated: 2026-10-16. Read `AGENTS.md`, this file, `docs/PROJECT_STATUS.md`, `docs/TASK_QUEUE.md` and GitHub issue #2 before coding. Historical implementation detail remains at `docs/TAKATAK_AGENT_HANDOFF.md`.
 
 ## Last completed task
